@@ -931,8 +931,8 @@ def _pull_first_chunk(
 
 def get_local_stream(file_path: str) -> FileResponse:
     """Stream a local audio file with HTTP Range support."""
-    if not library_import.is_under_music_path(file_path):
-        cache_manager.mark_used(file_path)  # Never touch files in the user's library.
+    if library_import.is_cache_file(file_path):  # Never touch files of the user.
+        cache_manager.mark_used(file_path)
     _logger.info("Streaming local file: %s", file_path)
     return FileResponse(file_path, media_type=_audio_media_type_for_path(file_path))
 

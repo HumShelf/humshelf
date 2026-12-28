@@ -55,15 +55,8 @@ bash run-standalone.sh
 
 **Choose your music folder**
 
-HumShelf reads its own `library` folder; the start window shows where it is. Copy music there, or set `MUSIC_PATH` to use the
-folder you already have. On Windows:
-
-```bat
-set "MUSIC_PATH=D:\Music"
-run-standalone.bat
-```
-
-Tracks that you save from YouTube go to the same folder.
+HumShelf asks for it at the first start. You can change it later under **Music folder** in the sidebar. Tracks that you save
+from YouTube go to the same folder.
 
 **Listen on your phone**
 

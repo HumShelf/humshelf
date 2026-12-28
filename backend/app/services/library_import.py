@@ -139,13 +139,12 @@ def _resolve_library_subdir(parent: Path, segment: str) -> Path:
     return parent / segment
 
 
-def is_under_music_path(file_path: str) -> bool:
-    try:
-        fp = os.path.abspath(file_path)
-        root = os.path.abspath(settings.MUSIC_PATH)
-        return fp == root or fp.startswith(root + os.sep)
-    except (OSError, ValueError):
-        return False
+def is_cache_file(file_path: str) -> bool:
+    """True if the app itself stored the file in its cache. All other files belong to the user."""
+    path = Path(os.path.abspath(file_path))
+    return any(
+        path.is_relative_to(os.path.abspath(folder)) for folder in (cache_manager.CACHE_DIR, cache_manager.TEMP_DIR)
+    )
 
 
 def _rel_to_music(dest_file: Path) -> str:
@@ -278,7 +277,7 @@ def _write_tags(path: Path, container: str, tags: _Tags) -> None:
 
 def is_in_library(track: Track) -> bool:
     """True if the track already has a file in the music library."""
-    return bool(track.local_path and is_under_music_path(track.local_path) and os.path.isfile(track.local_path))
+    return bool(track.local_path and not is_cache_file(track.local_path) and os.path.isfile(track.local_path))
 
 
 def cached_file(remote_id: str) -> Optional[Path]:

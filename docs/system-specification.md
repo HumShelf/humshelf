@@ -172,6 +172,8 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 | `/api/v1/system/index` | POST | Admin | Trigger background library re-index. |
 | `/api/v1/system/repair-stale-tracks` | POST | Admin | Remove phantom cached entries; fix tracks indexed from temp/cache dirs. |
 | `/api/v1/system/storage` | GET | Admin | Disk usage of the music folder. |
+| `/api/v1/system/music-folder` | GET, PUT | Desktop | Read or choose the music folder. Standalone profile and loopback only. |
+| `/api/v1/system/music-folder/browse` | POST | Desktop | Open the system's folder dialog; returns the chosen path or null. |
 
 Full request/response shapes and auth requirements are defined in the FastAPI routers under `backend/app/routers/`.
 

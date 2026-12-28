@@ -23,7 +23,7 @@ from app.routers import ai, auth, playlists, public_config, system, tracks
 from app.services import maintenance
 from app.services.track_merge import merge_duplicate_tracks
 from app.utils.logger import setup_logger
-from app.watcher import start_watcher
+from app.watcher import follow_library
 
 _logger = setup_logger(__name__)
 
@@ -51,9 +51,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     indexing_thread.start()
 
     # Start watcher in background
-    watcher_thread = threading.Thread(
-        target=start_watcher, args=(settings.MUSIC_PATH,), daemon=True
-    )
+    watcher_thread = threading.Thread(target=follow_library, daemon=True)
     watcher_thread.start()
 
     # Print DB diagnostics

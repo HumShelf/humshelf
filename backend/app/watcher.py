@@ -12,13 +12,15 @@ from watchdog.observers import Observer
 
 from app.config import settings
 from app.db import engine
-from app.indexer import forget_missing_files, is_audio_file, move_file, scan_file
+from app.indexer import forget_missing_files, is_audio_file, move_file, run_indexer, scan_file
 from app.utils.logger import setup_logger
 
 _logger = setup_logger(__name__)
 
 # Upper bound for the growing delay between attempts to index a file that cannot be read yet.
 _MAX_RETRY_DELAY_SEC = 60.0
+# How often to look for a music folder that is missing, for example on a drive that is not connected.
+_FOLDER_CHECK_SEC = 5.0
 
 
 @dataclass
@@ -162,9 +164,26 @@ class LibraryHandler(FileSystemEventHandler):
         self._pending.remove(Path(os.fsdecode(event.src_path)))
 
 
+def follow_library() -> None:
+    """Watch the current music folder forever, also after the user chooses another one."""
+    while True:
+        folder = settings.MUSIC_PATH
+        if settings.is_standalone() and not os.path.isdir(folder):
+            _logger.warning("Music folder not found, waiting for it: %s", folder)
+            while settings.MUSIC_PATH == folder and not os.path.isdir(folder):
+                time.sleep(_FOLDER_CHECK_SEC)
+            if settings.MUSIC_PATH == folder:
+                run_indexer()
+            continue
+        start_watcher(folder)
+        # Reached at once if the folder cannot be watched, which has been logged.
+        while settings.MUSIC_PATH == folder:
+            time.sleep(_FOLDER_CHECK_SEC)
+
+
 def start_watcher(library_path: str) -> None:
     """
-    Initialize and start the filesystem observer for the music library.
+    Watch a music folder until another one is chosen.
 
     Args:
         library_path: Absolute path to the library directory to monitor.
@@ -197,7 +216,7 @@ def start_watcher(library_path: str) -> None:
     observer.start()
     _logger.info("Library watcher started on %s", lib)
     try:
-        while True:
+        while settings.MUSIC_PATH == library_path:
             time.sleep(1)
             try:
                 pending.process_due()
@@ -205,6 +224,7 @@ def start_watcher(library_path: str) -> None:
                 # Keep watching: one bad round must not end the background thread.
                 _logger.exception("Library watcher could not process new files")
     except KeyboardInterrupt:
-        _logger.info("Library watcher stopping...")
-        observer.stop()
+        pass
+    _logger.info("Library watcher stopping...")
+    observer.stop()
     observer.join()

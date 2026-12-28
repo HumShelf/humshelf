@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.10.5");
+console.log("HumShelf v2.11.0");
 
 const state = {
     user: null,
@@ -155,6 +155,86 @@ const logout = async () => {
     window.location.reload();
 };
 
+// --- Music folder (desktop edition) ---
+const MUSIC_FOLDER = {
+    el: (id) => document.getElementById(`music-folder-${id}`),
+
+    /** Offer the choice in the sidebar, and ask on the first start. */
+    init: async () => {
+        const res = await API.getMusicFolder();
+        if (!res.ok) return;
+        const folder = await res.json();
+        document.getElementById('btn-music-folder').hidden = false;
+        if (!folder.chosen && !folder.fixed) MUSIC_FOLDER.show(folder);
+        else if (!folder.available) UI.showToast('Your music folder was not found. Is the drive connected?');
+    },
+
+    show: (folder) => {
+        MUSIC_FOLDER.el('title').innerText = folder.chosen || folder.fixed ? 'Music folder' : 'Where is your music?';
+        MUSIC_FOLDER.el('path').value = folder.is_own && !folder.fixed ? '' : folder.path;
+        MUSIC_FOLDER.el('path').disabled = folder.fixed;
+        MUSIC_FOLDER.el('browse').hidden = !folder.can_browse || folder.fixed;
+        MUSIC_FOLDER.el('buttons').hidden = folder.fixed;
+        MUSIC_FOLDER.el('own').title = folder.own_path;
+        MUSIC_FOLDER.error(folder.fixed ? 'The MUSIC_PATH environment variable sets this folder.' : '');
+        document.getElementById('music-folder-modal').style.display = 'flex';
+    },
+
+    error: (text) => { MUSIC_FOLDER.el('error').innerText = text; },
+
+    open: async () => {
+        const res = await API.getMusicFolder();
+        if (res.ok) MUSIC_FOLDER.show(await res.json());
+        else UI.showToast(await errorMessage(res, 'The music folder is not available'));
+    },
+
+    browse: async () => {
+        const button = MUSIC_FOLDER.el('browse');
+        button.disabled = true;
+        MUSIC_FOLDER.error('');
+        try {
+            const res = await API.browseMusicFolder();
+            if (!res.ok) MUSIC_FOLDER.error(await errorMessage(res, 'The folder window could not be opened'));
+            else MUSIC_FOLDER.el('path').value = (await res.json()).path || MUSIC_FOLDER.el('path').value;
+        } catch (err) {
+            MUSIC_FOLDER.error('The folder window could not be opened');
+        } finally {
+            button.disabled = false;
+        }
+    },
+
+    save: async (path) => {
+        MUSIC_FOLDER.error('');
+        try {
+            const res = await API.setMusicFolder(path);
+            if (!res.ok) {
+                MUSIC_FOLDER.error(await errorMessage(res, 'The folder could not be used'));
+                return;
+            }
+        } catch (err) {
+            MUSIC_FOLDER.error('Connection error. Try again.');
+            return;
+        }
+        document.getElementById('music-folder-modal').style.display = 'none';
+        UI.showToast('Reading your music...');
+        await MUSIC_FOLDER.waitForScan();
+    },
+
+    /** Show the songs once the folder is read. A large folder can take minutes. */
+    waitForScan: async () => {
+        let folder;
+        do {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            const res = await API.getMusicFolder().catch(() => null);
+            if (!res?.ok) return;
+            folder = await res.json();
+        } while (folder.scanning);
+        UI.showToast(folder.songs === 1 ? '1 song in your library' : `${folder.songs} songs in your library`);
+        // Do not replace a search or a playlist that was opened in the meantime.
+        if (state.currentView === 'home') await loadHome();
+    },
+};
+
 // --- Initialization ---
 const initApp = async () => {
     captureSharedTrack();
@@ -230,6 +310,13 @@ const initApp = async () => {
 
     // The desktop edition logs in by itself, so logging out makes no sense there.
     document.getElementById('btn-logout').hidden = !state.user || CONFIG.authMode === 'local';
+    document.getElementById('music-folder-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        MUSIC_FOLDER.save(MUSIC_FOLDER.el('path').value);
+    });
+    if (state.user && CONFIG.profile === 'standalone') {
+        MUSIC_FOLDER.init().catch((err) => console.error('[App] Music folder check failed:', err));
+    }
 
     PLAYER.init();
     initEventListeners();

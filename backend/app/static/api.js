@@ -72,7 +72,7 @@ const apiFetch = async (endpoint, options = {}, retried = false) => {
 
     const controller = new AbortController();
     const abort = () => controller.abort();
-    const timeoutId = setTimeout(abort, 30000);
+    const timeoutId = setTimeout(abort, options.timeout ?? 30000);
     // The caller can cancel too, for example when a newer search starts.
     if (options.signal?.aborted) abort();
     options.signal?.addEventListener('abort', abort, { once: true });
@@ -169,6 +169,19 @@ const API = {
 
     // Standalone Edition: auto-login the local single-user account (loopback-only on the backend).
     localLogin: () => fetch(`${CONFIG.apiBase}/auth/local`, { method: 'POST' }),
+
+    // Desktop edition only: where the user's music is.
+    getMusicFolder: () => apiFetch('/system/music-folder'),
+
+    setMusicFolder: (path) =>
+        apiFetch('/system/music-folder', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path }),
+        }),
+
+    // Answers when the user closes the folder dialog, so give them time.
+    browseMusicFolder: () => apiFetch('/system/music-folder/browse', { method: 'POST', timeout: 3600000 }),
 
     aiShuffle: (trackIds) =>
         apiFetch('/tracks/ai-shuffle', {

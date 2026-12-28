@@ -10,6 +10,7 @@ from app.config import settings
 
 _Address = Union[ipaddress.IPv4Address, ipaddress.IPv6Address]
 _Network = Union[ipaddress.IPv4Network, ipaddress.IPv6Network]
+_LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
 @lru_cache(maxsize=8)
@@ -63,6 +64,11 @@ def client_address(request: Request) -> str:
             return str(address)
     tunnel_client = _parse(request.headers.get("cf-connecting-ip"))
     return str(tunnel_client or peer)
+
+
+def is_local_request(request: Request) -> bool:
+    """True if the request comes from this computer (loopback interface)."""
+    return request.client is not None and request.client.host in _LOOPBACK_HOSTS
 
 
 def rate_limit_key(request: Request) -> str:

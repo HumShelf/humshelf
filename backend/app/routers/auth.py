@@ -20,7 +20,7 @@ from app.auth_utils import (
     validate_refresh_token,
     verify_password,
 )
-from app.client_address import client_address
+from app.client_address import client_address, is_local_request
 from app.config import settings
 from app.db import get_session
 from app.dependencies import get_current_user
@@ -55,13 +55,6 @@ _PAIRING_KEY = "pairing-pin"
 _DUMMY_HASH = get_password_hash("no such user")
 _GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 _GOOGLE_TIMEOUT_SEC = 15.0
-_LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
-
-
-def _is_local_request(request: Request) -> bool:
-    """True when the request comes from the loopback interface (defense-in-depth for /auth/local)."""
-    client = request.client
-    return client is not None and client.host in _LOOPBACK_HOSTS
 
 
 def get_or_create_local_user(session: Session) -> User:
@@ -185,7 +178,7 @@ def local_login(
     """
     if not settings.is_standalone():
         raise HTTPException(status_code=404, detail="Not found")
-    if not _is_local_request(request):
+    if not is_local_request(request):
         raise HTTPException(status_code=403, detail="Local login is only available on loopback")
 
     user = get_or_create_local_user(session)

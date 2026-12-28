@@ -1,9 +1,10 @@
 import os
 import re
+import threading
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 import mutagen
 from mutagen.id3 import ID3
@@ -21,6 +22,8 @@ _logger = setup_logger(__name__)
 AUDIO_EXTENSIONS = frozenset({".mp3", ".flac", ".m4a", ".ogg", ".oga", ".opus"})
 # Folders with these names are the library itself, not an artist or album.
 _LIBRARY_FOLDER_NAMES = frozenset({"library", "e-music", "music"})
+# Held during a scan of the library, so that only one runs at a time.
+_scan_lock = threading.Lock()
 
 
 def is_audio_file(path: Path) -> bool:
@@ -302,12 +305,45 @@ def forget_missing_files(removed: Path, session: Session) -> int:
     return len(missing)
 
 
-def scan_library(library_path: str) -> None:
+def own_library() -> Path:
+    """Return the library folder inside the data folder of the desktop app."""
+    return Path(settings.DATA_DIR) / "library"
+
+
+def hide_other_folders(session: Session) -> int:
+    """
+    Hide local tracks that are neither in the current music folder nor in the app's own one.
+
+    The entries stay, so likes and playlists work again when the user returns to that folder.
+
+    Returns:
+        The number of tracks that were hidden.
+    """
+    folders = (Path(settings.MUSIC_PATH), own_library())
+    tracks = session.exec(
+        select(Track).where(Track.source_type == SourceType.local, col(Track.local_path).is_not(None))
+    ).all()
+    hidden = [t for t in tracks if not any(Path(str(t.local_path)).is_relative_to(folder) for folder in folders)]
+    for track in hidden:
+        track.local_path = None
+        track.is_cached = False
+        session.add(track)
+    session.commit()
+    return len(hidden)
+
+
+def is_scanning() -> bool:
+    """True while the library is being read."""
+    return _scan_lock.locked()
+
+
+def scan_library(library_path: str, keep_going: Callable[[], bool] = lambda: True) -> None:
     """
     Recursively scan a directory for audio files and index them.
 
     Args:
         library_path: Path to the music library directory.
+        keep_going: Asked before each file; the scan stops when it returns False.
     """
     library_dir = Path(library_path)
     if not library_dir.exists():
@@ -318,6 +354,9 @@ def scan_library(library_path: str) -> None:
 
     with Session(engine) as session:
         for file_path in library_dir.rglob("*"):
+            if not keep_going():
+                _logger.info("Library scan stopped, because the music folder has changed")
+                return
             if is_audio_file(file_path):
                 scan_file(file_path, session)
     _logger.info("Library scan complete")
@@ -325,6 +364,13 @@ def scan_library(library_path: str) -> None:
 
 def run_indexer() -> None:
     """
-    Convenience function to run the indexer on the default library path.
+    Read the music folder. In the desktop app, tracks of folders that were used before are hidden first.
     """
-    scan_library(settings.MUSIC_PATH)
+    with _scan_lock:
+        folder = settings.MUSIC_PATH
+        if settings.is_standalone():
+            with Session(engine) as session:
+                hidden = hide_other_folders(session)
+            if hidden:
+                _logger.info("Tracks in other folders hidden: %d", hidden)
+        scan_library(folder, lambda: settings.MUSIC_PATH == folder)

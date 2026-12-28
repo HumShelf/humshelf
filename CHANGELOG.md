@@ -16,6 +16,18 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with local installer builds only (no CI). On-device mobile is a later CR |
 
+## 2.11.0 - 2026-12-28
+
+### Added
+- Desktop: the first start asks where your music is. You can change the folder later under **Music folder** in the sidebar,
+  without a restart. Songs from the folder you used before are hidden, and come back with their likes and playlists when you
+  return to it. A `MUSIC_PATH` environment variable still takes precedence.
+- Desktop: a music folder on a drive that is not connected is read as soon as it is available.
+
+### Fixed
+- Playing a song that was saved outside the current music folder changed the date of its file.
+- The close button of dialogs is in the top right corner.
+
 ## 2.10.5 - 2026-12-28
 
 ### Changed

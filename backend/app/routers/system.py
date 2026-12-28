@@ -1,15 +1,59 @@
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from sqlmodel import Session
 
+from app.client_address import is_local_request
 from app.config import settings
+from app.db import get_session
 from app.dependencies import get_admin_user
 from app.indexer import run_indexer
 from app.models import User
+from app.schemas import MusicFolderBody
+from app.services import music_folder
 from app.services.track_repair import repair_stale_tracks
 from app.utils.logger import setup_logger
 
 _logger = setup_logger(__name__)
 
 router = APIRouter(prefix="/system", tags=["system"])
+
+
+def _desktop_only(request: Request, _: User = Depends(get_admin_user)) -> None:
+    """Allow a request only in the desktop app and from the same computer, so not from a paired phone."""
+    if not settings.is_standalone():
+        raise HTTPException(status_code=404, detail="Not found")
+    if not is_local_request(request):
+        raise HTTPException(status_code=403, detail="Only available on the computer that runs HumShelf")
+
+
+@router.get("/music-folder", dependencies=[Depends(_desktop_only)])
+def get_music_folder(session: Session = Depends(get_session)) -> dict:
+    """
+    Get the music folder of the desktop app.
+    """
+    return music_folder.describe(session)
+
+
+@router.put("/music-folder", dependencies=[Depends(_desktop_only)])
+def put_music_folder(body: MusicFolderBody, session: Session = Depends(get_session)) -> dict:
+    """
+    Choose the music folder of the desktop app, and start to read it.
+    """
+    try:
+        music_folder.change(body.path)
+    except music_folder.MusicFolderError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return music_folder.describe(session)
+
+
+@router.post("/music-folder/browse", dependencies=[Depends(_desktop_only)])
+def browse_music_folder() -> dict:
+    """
+    Open a folder dialog on this computer. Returns the choice without using it yet, or null if it was cancelled.
+    """
+    try:
+        return {"path": music_folder.browse()}
+    except music_folder.MusicFolderError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @router.post("/index")

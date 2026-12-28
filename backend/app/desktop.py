@@ -27,6 +27,7 @@ import threading
 import time
 import urllib.request
 import webbrowser
+from typing import Optional
 
 from app.standalone.app_dirs import move_former_data
 
@@ -181,6 +182,19 @@ def _frontend_mode() -> str:
     return "window"
 
 
+def _offer_folder_dialog(window) -> None:
+    """Let the web page open the system's folder dialog, which belongs to this window."""
+    import webview
+
+    from app.services.music_folder import set_folder_picker
+
+    def pick(start: str) -> Optional[str]:
+        chosen = window.create_file_dialog(webview.FileDialog.FOLDER, directory=start)
+        return chosen[0] if chosen else None
+
+    set_folder_picker(pick)
+
+
 def _run_window(url: str) -> bool:
     """Open the UI in a native pywebview window. Blocks until it's closed.
 
@@ -191,16 +205,21 @@ def _run_window(url: str) -> bool:
     except Exception:
         return False
     try:
-        webview.create_window(
+        window = webview.create_window(
             "HumShelf",
             url,
             width=1280,
             height=820,
             min_size=(940, 600),
         )
+        if window is not None:
+            _offer_folder_dialog(window)
         webview.start()  # blocks on the main thread until the window is closed
         return True
     except Exception as exc:  # no GUI/WebView2 runtime, etc. — fall back to the browser
+        from app.services.music_folder import set_folder_picker
+
+        set_folder_picker(None)
         print(f"[desktop] Native window unavailable ({exc}); using the browser instead.")
         return False
 

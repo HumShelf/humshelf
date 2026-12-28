@@ -6,15 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HumShelf Dashboard</title>
     <!-- Inter font -->
-    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.10.5">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.11.0">
     <link rel="icon" type="image/png" href="/static/assets/favicon.png">
     <link rel="apple-touch-icon" href="/static/assets/favicon.png">
     <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <!-- Lucide icons 1.96.0, unchanged except for the removed source map link (a newer release can drop icons) -->
-    <script src="/static/vendor/lucide.min.js?v=2.10.5"></script>
+    <script src="/static/vendor/lucide.min.js?v=2.11.0"></script>
     <!-- Custom Style -->
-    <link rel="stylesheet" href="/static/style.css?v=2.10.5">
+    <link rel="stylesheet" href="/static/style.css?v=2.11.0">
 </head>
 
 <body>
@@ -92,10 +92,14 @@
                        style="color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
                         <i data-lucide="shield-alert" style="width: 12px; height: 12px;"></i> <span>Disclaimer</span>
                     </a>
-                    <button id="btn-logout" type="button" data-action="logout" title="Log out" hidden>
+                    <button id="btn-music-folder" class="btn-footer" type="button" data-action="open-music-folder"
+                            title="Choose your music folder" hidden>
+                        <i data-lucide="folder" style="width: 12px; height: 12px;"></i> <span>Music folder</span>
+                    </button>
+                    <button id="btn-logout" class="btn-footer" type="button" data-action="logout" title="Log out" hidden>
                         <i data-lucide="log-out" style="width: 12px; height: 12px;"></i> <span>Log out</span>
                     </button>
-                    <span>v2.10.5</span>
+                    <span>v2.11.0</span>
                 </div>
             </aside>
 
@@ -218,6 +222,33 @@
         </div>
     </div>
 
+    <!-- Music folder modal (desktop edition) -->
+    <div id="music-folder-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="music-folder-title">Where is your music?</h2>
+                <button class="btn-icon" data-action="hide-modal" data-modal="music-folder-modal"><i
+                        data-lucide="x"></i></button>
+            </div>
+            <p class="music-folder-text">HumShelf reads the songs in this folder and never changes them. Tracks that you
+                save from YouTube are added to it.</p>
+            <form id="music-folder-form">
+                <div class="music-folder-row">
+                    <input type="text" id="music-folder-path" class="search-input" placeholder="Full path of the folder"
+                        aria-label="Music folder" autocomplete="off" spellcheck="false">
+                    <button type="button" id="music-folder-browse" class="btn-secondary"
+                        data-action="browse-music-folder">Browse...</button>
+                </div>
+                <p id="music-folder-error" class="music-folder-error" role="alert"></p>
+                <div id="music-folder-buttons">
+                    <button type="submit" class="btn-primary">Use this folder</button>
+                    <button type="button" id="music-folder-own" class="btn-link" data-action="use-own-folder">Start with
+                        an empty HumShelf folder instead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Disclaimer modal -->
     <div id="disclaimer-modal" class="modal-overlay">
         <div class="modal">
@@ -250,10 +281,10 @@
     <div id="toast" class="toast-container">Link copied!</div>
     <audio id="main-audio" preload="auto"></audio>
     <!-- App Logic -->
-    <script src="/static/api.js?v=2.10.5"></script>
-    <script src="/static/ui.js?v=2.10.5"></script>
-    <script src="/static/player.js?v=2.10.5"></script>
-    <script src="/static/main.js?v=2.10.5"></script>
+    <script src="/static/api.js?v=2.11.0"></script>
+    <script src="/static/ui.js?v=2.11.0"></script>
+    <script src="/static/player.js?v=2.11.0"></script>
+    <script src="/static/main.js?v=2.11.0"></script>
 </body>
 
 </html>

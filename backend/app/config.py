@@ -9,7 +9,7 @@ from typing import Optional
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.standalone import app_dirs
+from app.standalone import app_dirs, preferences
 
 # --- Run profiles (see docs/features-v7.md) ---------------------------------
 # "server"     — Docker / Pi deployment behind a tunnel: /app/* paths, OAuth, multi-user.
@@ -210,7 +210,7 @@ class Settings(BaseSettings):
         if not self.DATABASE_URL:
             self.DATABASE_URL = f"sqlite:///{app_dirs.database_file(db_dir).as_posix()}"
         if not self.MUSIC_PATH:
-            self.MUSIC_PATH = str(library_dir)
+            self.MUSIC_PATH = preferences.load(data_dir).get(preferences.MUSIC_FOLDER) or str(library_dir)
         if not self.CACHE_DIR:
             self.CACHE_DIR = str(cache_dir)
         if not self.TEMP_DIR:
