@@ -93,7 +93,7 @@ def test_other_formats(monkeypatch: pytest.MonkeyPatch, album: Path) -> None:
         assert _color(covers.find_cover(album / "a.ogg")) == color
 
 
-@pytest.mark.parametrize("damaged", [b"no picture", _picture("red")[:200]])
+@pytest.mark.parametrize("damaged", [b"no picture", _picture("red")[:200], _picture("red", kind="TIFF")])
 def test_damaged_and_huge_pictures_are_skipped(
     album: Path, damaged: bytes, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -26,6 +26,8 @@ NO_COVER = ""
 _FOLDER_NAMES = ("cover", "folder", "front", "album", "albumart")
 _FOLDER_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 _FRONT_COVER = 3  # Picture type in ID3, FLAC and Ogg
+# Pillow reads many rare formats that no cover needs. Fewer decoders mean fewer ways to attack the app.
+_PICTURE_FORMATS = ("JPEG", "PNG", "WEBP", "GIF")
 _SIZE_PX = 600
 _JPEG_QUALITY = 85
 # Larger pictures need too much memory on a Raspberry Pi.
@@ -101,7 +103,7 @@ def _store(picture: Optional[bytes]) -> Optional[str]:
         return key  # Usually all tracks of an album have the same cover.
     partial = target.with_name(f"{uuid.uuid4().hex}.tmp")
     try:
-        with Image.open(io.BytesIO(picture)) as image:
+        with Image.open(io.BytesIO(picture), formats=_PICTURE_FORMATS) as image:
             if image.width * image.height > _MAX_PIXELS:
                 return None
             image.draft("RGB", (_SIZE_PX, _SIZE_PX))  # Decodes large JPEG files faster.
