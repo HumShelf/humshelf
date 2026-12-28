@@ -16,6 +16,14 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with local installer builds only (no CI). On-device mobile is a later CR |
 
+## 2.10.2 - 2026-12-28
+
+### Fixed
+- Docker: songs that were not cached failed with "Internal server error" if `.env` contained a `TEMP_DIR` from the host.
+  `docker-compose.yml` now sets this folder itself.
+- Songs could appear twice when two library entries used the same file. They are merged at the next start; likes,
+  playlists and play counts are kept, and no music files are changed.
+
 ## 2.10.1 - 2026-12-28
 
 ### Changed

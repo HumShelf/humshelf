@@ -289,6 +289,10 @@ Used as the input context for AI shuffle: the endpoint looks up the last N entri
 
 - `repair_stale_tracks()` — cleans phantom `is_cached = True` entries where files are missing; removes records indexed from temp dirs.
 
+### `services/track_merge.py` — Duplicate entries
+
+- `merge_duplicate_tracks()` — merges entries that share a file at startup, with their likes, playlists and play history.
+
 ---
 
 ## 6. Configuration reference

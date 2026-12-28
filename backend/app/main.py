@@ -21,6 +21,7 @@ from app.middleware.local_host import LocalHostMiddleware
 from app.middleware.request_context import RequestContextMiddleware
 from app.routers import ai, auth, playlists, public_config, system, tracks
 from app.services import maintenance
+from app.services.track_merge import merge_duplicate_tracks
 from app.utils.logger import setup_logger
 from app.watcher import start_watcher
 
@@ -43,6 +44,7 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     from app.services.track_repair import repair_stale_tracks
     _repair_stats = repair_stale_tracks()
     _logger.info("Startup cache repair: %s", _repair_stats)
+    merge_duplicate_tracks()
 
     # Run indexer on startup in background
     indexing_thread = threading.Thread(target=run_indexer, daemon=True)
