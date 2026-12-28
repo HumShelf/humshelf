@@ -6,7 +6,7 @@ import warnings
 from pathlib import Path
 from typing import Optional
 
-from pydantic import model_validator
+from pydantic import PrivateAttr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.standalone import app_dirs, preferences
@@ -93,6 +93,10 @@ class Settings(BaseSettings):
     # e.g. https://api.example.com — used for signed stream URLs and GET /api/v1/config when
     # the app is reached via an internal URL (Docker network) but clients use a public host.
     PUBLIC_API_BASE_URL: Optional[str] = None
+    # Search, play and save songs from YouTube. When off, HumShelf does not contact YouTube, and only plays songs that
+    # are on disk. The desktop app has a switch for it, which counts unless this setting is given.
+    YOUTUBE_ENABLED: bool = False
+    _youtube_fixed: bool = PrivateAttr(default=True)
     # YouTube / yt-dlp: datacenter IPs are often blocked with the default web client;
     # optional Netscape cookies.txt helps. Extra args: streamer._build_yt_dlp_argv.
     YTDLP_COOKIES_FILE: Optional[str] = None
@@ -211,6 +215,9 @@ class Settings(BaseSettings):
             self.DATABASE_URL = f"sqlite:///{app_dirs.database_file(db_dir).as_posix()}"
         if not self.MUSIC_PATH:
             self.MUSIC_PATH = preferences.load(data_dir).get(preferences.MUSIC_FOLDER) or str(library_dir)
+        self._youtube_fixed = "YOUTUBE_ENABLED" in self.model_fields_set
+        if not self._youtube_fixed:
+            self.YOUTUBE_ENABLED = preferences.load(data_dir).get(preferences.YOUTUBE) is True
         if not self.CACHE_DIR:
             self.CACHE_DIR = str(cache_dir)
         if not self.TEMP_DIR:
@@ -269,6 +276,10 @@ class Settings(BaseSettings):
     def is_standalone(self) -> bool:
         """True when running as the self-contained desktop app (``APP_PROFILE=standalone``)."""
         return self.APP_PROFILE == PROFILE_STANDALONE
+
+    def youtube_is_fixed(self) -> bool:
+        """True if the environment decides about YouTube, so that the desktop app cannot change it."""
+        return self._youtube_fixed
 
     def ffmpeg_executable(self) -> str:
         """Resolve the ffmpeg binary; honors ``FFMPEG_PATH`` (bundled build in standalone)."""

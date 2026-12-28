@@ -279,7 +279,8 @@ def main() -> int:
     # Prefer a self-updating yt-dlp from the data dir, before app.main imports yt_dlp.
     try:
         from app.standalone.ytdlp_updater import prepare_ytdlp
-        prepare_ytdlp(settings.DATA_DIR)
+        if settings.YOUTUBE_ENABLED:
+            prepare_ytdlp(settings.DATA_DIR)
     except Exception:
         pass
 

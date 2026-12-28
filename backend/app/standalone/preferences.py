@@ -1,6 +1,6 @@
 """Choices the user makes in the desktop app, stored as a small JSON file in the data folder.
 
-This module must not import ``app.config``, which reads the music folder from here.
+This module must not import ``app.config``, which reads the choices from here.
 """
 
 import json
@@ -10,6 +10,8 @@ from typing import Any
 _FILE_NAME = "preferences.json"
 # The folder with the user's music, or null for the app's own folder. Missing until the user has chosen.
 MUSIC_FOLDER = "music_folder"
+# True if the user turned YouTube on.
+YOUTUBE = "youtube"
 
 
 def load(data_dir: Path) -> dict[str, Any]:

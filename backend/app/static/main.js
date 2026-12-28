@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.13.0");
+console.log("HumShelf v2.14.0");
 
 const state = {
     user: null,
@@ -156,6 +156,38 @@ const logout = async () => {
 };
 
 // --- Music folder (desktop edition) ---
+/** Switch for YouTube in the music folder window (desktop edition). */
+const YOUTUBE = {
+    box: () => document.getElementById('youtube-enabled'),
+
+    load: async () => {
+        const res = await API.getYoutube().catch(() => null);
+        if (res?.ok) YOUTUBE.apply(await res.json());
+    },
+
+    apply: ({ enabled, fixed }) => {
+        YOUTUBE.box().checked = enabled;
+        YOUTUBE.box().disabled = fixed;
+        YOUTUBE.box().title = fixed ? 'The YOUTUBE_ENABLED environment variable sets this.' : '';
+        CONFIG.youtube = enabled;
+    },
+
+    /** Used at once, without a restart. */
+    change: async () => {
+        const wanted = YOUTUBE.box().checked;
+        YOUTUBE.box().disabled = true;
+        const res = await API.setYoutube(wanted).catch(() => null);
+        if (res?.ok) {
+            YOUTUBE.apply(await res.json());
+            UI.showToast(wanted ? 'YouTube is on' : 'YouTube is off');
+            if (state.currentView === 'home') await loadHome();
+            return;
+        }
+        YOUTUBE.apply({ enabled: !wanted, fixed: false });
+        UI.showToast(res ? await errorMessage(res, 'The choice could not be saved') : 'Connection error. Try again.');
+    },
+};
+
 const MUSIC_FOLDER = {
     el: (id) => document.getElementById(`music-folder-${id}`),
 
@@ -170,7 +202,8 @@ const MUSIC_FOLDER = {
     },
 
     show: (folder) => {
-        MUSIC_FOLDER.el('title').innerText = folder.chosen || folder.fixed ? 'Music folder' : 'Where is your music?';
+        YOUTUBE.load();
+        MUSIC_FOLDER.el('title').innerText = folder.chosen || folder.fixed ? 'Music sources' : 'Where is your music?';
         MUSIC_FOLDER.el('path').value = folder.is_own && !folder.fixed ? '' : folder.path;
         MUSIC_FOLDER.el('path').disabled = folder.fixed;
         MUSIC_FOLDER.el('browse').hidden = !folder.can_browse || folder.fixed;
@@ -277,6 +310,7 @@ const initApp = async () => {
             CONFIG.googleClientId = sysConfig.google_client_id;
             CONFIG.authMode = sysConfig.auth_mode;
             CONFIG.profile = sysConfig.profile;
+            CONFIG.youtube = sysConfig.youtube_enabled;
             console.log('[App] System config loaded. Profile:', sysConfig.profile, 'auth:', sysConfig.auth_mode);
         } else {
             console.warn('[App] Failed to fetch system config:', configRes.status);
@@ -314,6 +348,7 @@ const initApp = async () => {
         event.preventDefault();
         MUSIC_FOLDER.save(MUSIC_FOLDER.el('path').value);
     });
+    YOUTUBE.box().addEventListener('change', YOUTUBE.change);
     if (state.user && CONFIG.profile === 'standalone') {
         MUSIC_FOLDER.init().catch((err) => console.error('[App] Music folder check failed:', err));
     }
@@ -784,7 +819,9 @@ window.triggerAiShuffle = async () => {
         }
         const tracks = await res.json();
         if (!tracks.length) {
-            UI.showToast("AI returned no suggestions — try again.");
+            UI.showToast(CONFIG.youtube
+                ? "AI returned no suggestions — try again."
+                : "None of the songs that the AI suggested are in your library.");
             return;
         }
         tracks.forEach((t) => {

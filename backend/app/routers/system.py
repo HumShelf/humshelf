@@ -7,8 +7,8 @@ from app.db import get_session
 from app.dependencies import get_admin_user
 from app.indexer import run_indexer
 from app.models import User
-from app.schemas import MusicFolderBody
-from app.services import music_folder
+from app.schemas import MusicFolderBody, YoutubeBody
+from app.services import music_folder, youtube_switch
 from app.services.track_repair import repair_stale_tracks
 from app.utils.logger import setup_logger
 
@@ -54,6 +54,26 @@ def browse_music_folder() -> dict:
         return {"path": music_folder.browse()}
     except music_folder.MusicFolderError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/youtube", dependencies=[Depends(_desktop_only)])
+def get_youtube() -> dict:
+    """
+    Tell whether YouTube is turned on in the desktop app.
+    """
+    return youtube_switch.describe()
+
+
+@router.put("/youtube", dependencies=[Depends(_desktop_only)])
+def put_youtube(body: YoutubeBody) -> dict:
+    """
+    Turn YouTube on or off in the desktop app.
+    """
+    try:
+        youtube_switch.change(body.enabled)
+    except youtube_switch.YoutubeSwitchError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return youtube_switch.describe()
 
 
 @router.post("/index")

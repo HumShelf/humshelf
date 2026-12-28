@@ -174,6 +174,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 | `/api/v1/system/repair-stale-tracks` | POST | Admin | Remove phantom cached entries; fix tracks indexed from temp/cache dirs. |
 | `/api/v1/system/storage` | GET | Admin | Disk usage of the music folder. |
 | `/api/v1/system/music-folder` | GET, PUT | Desktop | Read or choose the music folder. Standalone profile and loopback only. |
+| `/api/v1/system/youtube` | GET, PUT | Desktop | Read or change whether YouTube is used. Standalone profile and loopback only. |
 | `/api/v1/system/music-folder/browse` | POST | Desktop | Open the system's folder dialog; returns the chosen path or null. |
 
 Full request/response shapes and auth requirements are defined in the FastAPI routers under `backend/app/routers/`.
@@ -306,6 +307,7 @@ All settings live in `backend/app/config.py` and are populated from the `.env` f
 | :------- | :------ | :---------- |
 | `APP_PROFILE` | `server` | Run profile: `server` (Docker/Pi) or `standalone` (self-contained desktop app — loopback bind, OS user-data dirs, local auth). See [features-v7.md](features-v7.md). |
 | `DATA_DIR` | OS user-data dir | Standalone only: root for DB, library, logs, and the persisted local JWT secret. Blank → `platformdirs` default. |
+| `YOUTUBE_ENABLED` | `false` | Search, play and save songs from YouTube. When off, YouTube is not contacted: search and lists only show songs on disk, others answer 403, and AI Shuffle picks from the library. The desktop app has a switch for it, unless this is set. |
 | `FFMPEG_PATH` | — | Absolute path to ffmpeg; blank resolves from PATH/venv. Standalone bundle points this at its vendored static build. |
 | `LOCAL_PAIRING_PIN` | — | Standalone "Home Remote" pairing PIN. When set (by the desktop launcher's remote mode), enables `POST /auth/pair` for LAN devices; empty disables it. |
 | `DOMAIN` | — | Public hostname; used for OAuth redirect URIs and API base URL. Optional in standalone. |

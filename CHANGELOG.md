@@ -16,6 +16,14 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
+## 2.14.0 - 2026-12-28
+
+### Changed
+- **YouTube is now off by default.** While it is off, HumShelf does not contact YouTube. Songs that are already on disk still
+  play, others do not show up in search and lists, and AI Shuffle picks from your library.
+  - Desktop app: turn it on under **Music sources** (before: **Music folder**) in the sidebar, or at the first start.
+  - Server: to keep using YouTube, add `YOUTUBE_ENABLED=true` to `.env` **before you update**.
+
 ## 2.13.0 - 2026-12-28
 
 ### Added

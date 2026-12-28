@@ -1177,6 +1177,28 @@ body {
     padding: 12px 16px;
 }
 
+.youtube-switch {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-glass);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.youtube-switch input {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+}
+
 .music-folder-error {
     min-height: 20px;
     margin: 8px 0;

@@ -161,6 +161,8 @@ def _album_cover(album_dir: Path, remote_id: str, thumb_url: Optional[str]) -> O
         path = album_dir / name
         if path.is_file() and path.stat().st_size > 1000:
             return path.read_bytes()
+    if not settings.YOUTUBE_ENABLED:
+        return None
     url = thumb_url or get_track_thumbnail(remote_id)
     if not url:
         return None

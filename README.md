@@ -15,7 +15,7 @@ desktop window and on your phone. Hum a tune to find a song.
 ## Features
 
 - **Your library:** MP3, FLAC, M4A, OGG and Opus files, with their covers. New files appear by themselves.
-- **One search** for your own files and YouTube Music.
+- **One search** for your own files and, if you turn it on, YouTube Music.
 - **Hum to search:** record ten seconds of humming, and HumShelf suggests the song. *Needs a Google Gemini API key.*
 - **AI radio:** when the queue ends, HumShelf continues with matching songs. *Needs a Groq API key.*
 - **Save tracks** from YouTube to your library, with tags and cover.
@@ -63,7 +63,7 @@ bash run-standalone.sh
 
 **Choose your music folder**
 
-HumShelf asks for it at the first start. You can change it later under **Music folder** in the sidebar. Tracks that you save
+HumShelf asks for it at the first start. You can change it later under **Music sources** in the sidebar. Tracks that you save
 from YouTube go to the same folder.
 
 **Listen on your phone**
@@ -124,7 +124,10 @@ To contribute, start with [AGENTS.md](AGENTS.md), which describes the code style
 
 ## YouTube and your responsibility
 
-HumShelf can play and save tracks from YouTube. This is intended for personal use. You are responsible for following
+HumShelf can play and save tracks from YouTube. This is **off by default**, and HumShelf does not contact YouTube until you
+turn it on: in the desktop app under **Music sources** in the sidebar, on a server with `YOUTUBE_ENABLED=true` in `.env`.
+
+It is intended for personal use. You are responsible for following
 [YouTube's Terms of Service](https://www.youtube.com/t/terms) and the laws of your country.
 
 HumShelf comes without any warranty, as described in the [license](LICENSE). It is not connected to YouTube or Google.

@@ -180,6 +180,16 @@ const API = {
             body: JSON.stringify({ path }),
         }),
 
+    // Desktop edition only: whether YouTube is used.
+    getYoutube: () => apiFetch('/system/youtube'),
+
+    setYoutube: (enabled) =>
+        apiFetch('/system/youtube', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled }),
+        }),
+
     // Answers when the user closes the folder dialog, so give them time.
     browseMusicFolder: () => apiFetch('/system/music-folder/browse', { method: 'POST', timeout: 3600000 }),
 

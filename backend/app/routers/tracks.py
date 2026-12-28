@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
-from sqlalchemy import ColumnElement, and_, desc
+from sqlalchemy import desc
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, col, func, or_, select
 
@@ -32,11 +32,11 @@ from app.services.track_service import (
     backfill_thumbnails,
     ensure_track_exists,
     is_available,
+    matches_words,
     public_track,
 )
-from app.services.ytmusic import get_related_tracks, search_youtube
+from app.services.ytmusic import YOUTUBE_OFF, get_related_tracks, search_youtube
 from app.utils.logger import setup_logger
-from app.utils.search_text import like_patterns
 
 _logger = setup_logger(__name__)
 
@@ -91,6 +91,8 @@ class _YoutubeMergeParams(NamedTuple):
 
 def _get_cached_or_fetch_youtube(q: str) -> list:
     """Return cached YouTube search results or fetch (with in-memory TTL cache)."""
+    if not settings.YOUTUBE_ENABLED:
+        return []
     now = datetime.now().timestamp()
     cached = _SEARCH_CACHE.get(q)
     if cached and cached["expires"] > now:
@@ -216,17 +218,11 @@ def _find_stream_source(track_id: str, user_id: str) -> _StreamSource:
         return _StreamSource(video_id=track.remote_id)
 
 
-def _local_search_where(q: str) -> ColumnElement[bool]:
-    """SQL condition for playable tracks that contain every word of the query."""
-    words = [col(Track.search_text).like(pattern, escape="\\") for pattern in like_patterns(q)]
-    return and_(is_available(), *words)
-
-
 def _search_tracks_core(
     session: Session, q: str, offset: int, limit: int, start_time: float
 ) -> List[dict]:
     """Load local + YouTube rows for one search page (no liked flags)."""
-    where = _local_search_where(q)
+    where = matches_words(q)
 
     # COUNT query so we can calculate yt_offset without loading all rows.
     local_count: int = session.exec(
@@ -656,6 +652,8 @@ def save_to_library(
     user_id, remote_id = current_user.id, track.remote_id
     session.close()  # The import uses its own session.
     if library_import.cached_file(remote_id) is None:
+        if not settings.YOUTUBE_ENABLED:
+            raise HTTPException(status_code=403, detail=YOUTUBE_OFF)
         background_tasks.add_task(_download_and_save, user_id, remote_id)
         return {"status": "queued"}
     try:
@@ -696,6 +694,8 @@ def _shuffle_context(session: Session, track_ids: List[str], user_id: str) -> Li
 def _store_suggestions(session: Session, tracks: List[dict], user: User) -> None:
     """Add suggested tracks to the database, so later requests can refer to them, and set their ids."""
     for item in tracks:
+        if item.get("source_type") == SourceType.local:
+            continue  # From the library, so it is stored already.
         remote_id = item.get("remote_id") or item.get("id")
         if not remote_id:
             continue

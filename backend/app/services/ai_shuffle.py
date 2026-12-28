@@ -10,6 +10,7 @@ from typing import Dict, List
 import httpx
 
 from app.config import settings
+from app.services.track_service import find_in_library
 from app.services.ytmusic import search_youtube
 from app.utils.logger import setup_logger
 
@@ -114,7 +115,10 @@ async def get_ai_suggestions(tracks: List[Dict]) -> List[Dict[str, str]]:
 
 
 async def resolve_suggestions_to_tracks(suggestions: List[Dict[str, str]]) -> List[dict]:
-    """Search YouTube Music for each suggestion; return up to 10 track dicts."""
+    """Find each suggestion on YouTube Music, or in the library if YouTube is off; return up to 10 track dicts."""
+    if not settings.YOUTUBE_ENABLED:
+        queries = [f"{s.get('artist', '')} {s.get('title', '')}".strip() for s in suggestions]
+        return (await asyncio.to_thread(find_in_library, [query for query in queries if query]))[:10]
     results: List[dict] = []
     for s in suggestions:
         if len(results) >= 10:

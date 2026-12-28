@@ -67,6 +67,15 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
             _logger.warning(
                 "No tracks found in database! Please check your MUSIC_PATH or DB file."
             )
+        if not settings.YOUTUBE_ENABLED:
+            hidden = session.exec(
+                select(func.count(col(Track.id))).where(Track.source_type == "youtube", col(Track.local_path).is_(None))
+            ).one()
+            if hidden:
+                _logger.warning(
+                    "YouTube is off, so %s YouTube tracks cannot be played. Set YOUTUBE_ENABLED=true to use them.",
+                    hidden,
+                )
 
     # Remove any *.download files left over from a crashed/interrupted stream.
     import glob as _glob

@@ -17,12 +17,14 @@ os.environ.update(
     {key: str(_ROOT / name) for key, name in _FOLDERS.items()},
     APP_PROFILE="server",
     DATABASE_URL=f"sqlite:///{(_ROOT / 'test.db').as_posix()}",
+    YOUTUBE_ENABLED="true",
     JWT_SECRET="test-secret-with-at-least-32-characters",
     **{
         key: ""
         for key in (
             "ADMIN_EMAILS", "ADMIN_USER_IDS", "ALLOWED_EMAILS", "TRUSTED_PROXIES", "DOMAIN", "PUBLIC_API_BASE_URL",
-            "GOOGLE_CLIENT_ID", "GROQ_API_KEY", "GEMINI_API_KEY", "YTDLP_COOKIES_FILE", "YTDLP_EXTRA_ARGS",
+            "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GROQ_API_KEY", "GEMINI_API_KEY", "YTDLP_COOKIES_FILE",
+            "YTDLP_EXTRA_ARGS", "STREAM_URL_SIGNING_SECRET",
         )
     },
 )

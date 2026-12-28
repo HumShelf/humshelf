@@ -19,4 +19,5 @@ async def get_public_config(request: Request) -> dict:
         # render the Google login (oauth), auto-login the local user (local), or show a password form.
         "profile": settings.APP_PROFILE,
         "auth_mode": settings.auth_mode(),
+        "youtube_enabled": settings.YOUTUBE_ENABLED,
     }

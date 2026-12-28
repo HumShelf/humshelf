@@ -1,5 +1,6 @@
 """Tests for like state in track responses and for opening shared tracks."""
 
+from types import SimpleNamespace
 from typing import Any, Iterator
 
 import pytest
@@ -96,7 +97,7 @@ def test_get_track_indexes_unknown_video_only_when_logged_in(
     def get_song(_video_id: str) -> dict[str, Any]:
         return {"videoDetails": {"title": "New", "author": "Band", "lengthSeconds": "10"}}
 
-    monkeypatch.setattr(track_service.ytmusic.yt, "get_song", get_song)
+    monkeypatch.setattr(track_service.ytmusic, "client", lambda: SimpleNamespace(get_song=get_song))
 
     app.dependency_overrides[get_optional_user] = lambda: None
     assert client.get("/api/v1/tracks/newvideo123").status_code == 404

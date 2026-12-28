@@ -36,6 +36,7 @@ from app.services import cache_manager, library_import
 from app.services.yt_resolver import ResolvedFormat
 from app.services.yt_resolver import invalidate as resolver_invalidate
 from app.services.yt_resolver import resolve as resolver_resolve
+from app.services.ytmusic import YOUTUBE_OFF
 from app.utils.logger import setup_logger
 
 _logger = setup_logger(__name__)
@@ -771,6 +772,9 @@ async def stream_youtube(
         if cached:
             return cached
 
+    if not settings.YOUTUBE_ENABLED:
+        raise HTTPException(status_code=403, detail=YOUTUBE_OFF)
+
     # 2. Claim the download before resolving, which takes seconds. If another request already
     #    downloads this id, wait and try the cache again.
     event, is_owner = _claim_download(track_id)
@@ -1012,7 +1016,7 @@ async def download_to_cache(track_id: str, timeout_sec: float = 600) -> bool:
             await asyncio.to_thread(event.wait, remaining)
         if _has_cached_file(track_id):
             return True
-        if status == PrefetchStatus.STARTED:
+        if status == PrefetchStatus.STARTED or not settings.YOUTUBE_ENABLED:
             return False
         await asyncio.sleep(min(2.0, remaining))
     return False
@@ -1026,6 +1030,9 @@ async def _download_in_background(track_id: str) -> str:
     """Start a download in a worker thread unless it is cached, running or over the job limit."""
     if _has_cached_file(track_id):
         return PrefetchStatus.CACHED
+
+    if not settings.YOUTUBE_ENABLED:
+        return PrefetchStatus.SKIPPED
 
     # Claimed before resolving, so a concurrent play joins this download.
     event, is_owner = _claim_download(track_id)

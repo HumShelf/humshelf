@@ -3,14 +3,16 @@
 import uuid
 from typing import Any, List, Optional
 
-from sqlalchemy import ColumnElement
+from sqlalchemy import ColumnElement, and_
 from sqlmodel import Session, col, or_, select
 
 from app.api_constants import API_V1_PREFIX
+from app.config import settings
 from app.db import engine
 from app.models import SourceType, Track, User, UserActivity
 from app.services import ytmusic
 from app.utils.logger import setup_logger
+from app.utils.search_text import like_patterns
 
 _logger = setup_logger(__name__)
 
@@ -46,6 +48,8 @@ def public_track(track: Track, **extra: Any) -> dict:
     if track.cover and track.local_path:
         # Relative, because clients reach the server under different addresses. The key changes with the picture.
         public["thumbnail"] = f"{API_V1_PREFIX}/tracks/{track.id}/cover?v={track.cover}"
+    elif track.source_type == SourceType.youtube and not settings.YOUTUBE_ENABLED:
+        public["thumbnail"] = None  # Otherwise the browser would load it from Google.
     return public
 
 
@@ -54,9 +58,29 @@ def is_available() -> ColumnElement[bool]:
     SQL condition for tracks that can be played.
 
     A local track without a path lost its file. It stays in playlists and likes, and gets its path
-    back when the file returns, but it must not show up in lists and search.
+    back when the file returns, but it must not show up in lists and search. The same applies to YouTube
+    tracks that are not on disk while YouTube is turned off.
     """
+    if not settings.YOUTUBE_ENABLED:
+        return col(Track.local_path).is_not(None)
     return or_(col(Track.source_type) != SourceType.local, col(Track.local_path).is_not(None))
+
+
+def matches_words(query: str) -> ColumnElement[bool]:
+    """SQL condition for playable tracks that contain every word of the query."""
+    words = [col(Track.search_text).like(pattern, escape="\\") for pattern in like_patterns(query)]
+    return and_(is_available(), *words)
+
+
+def find_in_library(queries: List[str]) -> List[dict]:
+    """Return the first playable track for each query that has one, without duplicates."""
+    found: dict[str, dict] = {}
+    with Session(engine) as session:
+        for query in queries:
+            track = session.exec(select(Track).where(matches_words(query)).order_by(col(Track.id))).first()
+            if track:
+                found.setdefault(track.id, public_track(track))
+    return list(found.values())
 
 
 def backfill_thumbnails(remote_ids: List[str]) -> None:
@@ -101,10 +125,10 @@ def ensure_track_exists(session: Session, track_id: str) -> Optional[Track]:
     if track:
         return track
 
-    if _looks_like_youtube_video_id(track_id):
+    if settings.YOUTUBE_ENABLED and _looks_like_youtube_video_id(track_id):
         _logger.info("Track %s not found in DB. Attempting auto-indexing.", track_id)
         try:
-            yt_info = ytmusic.yt.get_song(track_id)
+            yt_info = ytmusic.client().get_song(track_id)
             if yt_info and "videoDetails" in yt_info:
                 details = yt_info["videoDetails"]
                 thumbnails = details.get("thumbnail", {}).get("thumbnails", [])

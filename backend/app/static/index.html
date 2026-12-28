@@ -6,15 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HumShelf Dashboard</title>
     <!-- Inter font -->
-    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.13.0">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.14.0">
     <link rel="icon" type="image/png" href="/static/assets/favicon.png">
     <link rel="apple-touch-icon" href="/static/assets/favicon.png">
     <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <!-- Lucide icons 1.96.0, unchanged except for the removed source map link (a newer release can drop icons) -->
-    <script src="/static/vendor/lucide.min.js?v=2.13.0"></script>
+    <script src="/static/vendor/lucide.min.js?v=2.14.0"></script>
     <!-- Custom Style -->
-    <link rel="stylesheet" href="/static/style.css?v=2.13.0">
+    <link rel="stylesheet" href="/static/style.css?v=2.14.0">
 </head>
 
 <body>
@@ -94,12 +94,12 @@
                     </a>
                     <button id="btn-music-folder" class="btn-footer" type="button" data-action="open-music-folder"
                             title="Choose your music folder" hidden>
-                        <i data-lucide="folder" style="width: 12px; height: 12px;"></i> <span>Music folder</span>
+                        <i data-lucide="folder" style="width: 12px; height: 12px;"></i> <span>Music sources</span>
                     </button>
                     <button id="btn-logout" class="btn-footer" type="button" data-action="logout" title="Log out" hidden>
                         <i data-lucide="log-out" style="width: 12px; height: 12px;"></i> <span>Log out</span>
                     </button>
-                    <span>v2.13.0</span>
+                    <span>v2.14.0</span>
                 </div>
             </aside>
 
@@ -240,6 +240,11 @@
                         data-action="browse-music-folder">Browse...</button>
                 </div>
                 <p id="music-folder-error" class="music-folder-error" role="alert"></p>
+                <label class="youtube-switch">
+                    <input type="checkbox" id="youtube-enabled">
+                    <span>Also search and play music from YouTube. While this is off, HumShelf does not contact
+                        YouTube.</span>
+                </label>
                 <div id="music-folder-buttons">
                     <button type="submit" class="btn-primary">Use this folder</button>
                     <button type="button" id="music-folder-own" class="btn-link" data-action="use-own-folder">Start with
@@ -261,8 +266,8 @@
                 <p><strong style="color: var(--text-main);">Free software.</strong> HumShelf is made to be installed
                     and run on your own computer or home server. It is not a hosted service. Its license is the GNU
                     General Public License, version 3.</p>
-                <p>HumShelf can also play tracks from <strong style="color: var(--text-main);">YouTube</strong>. That
-                    feature is intended for <strong style="color: var(--text-main);">personal use</strong>. You alone are responsible for ensuring your usage complies with
+                <p>HumShelf can also play tracks from <strong style="color: var(--text-main);">YouTube</strong> if
+                    you turn that on. The feature is intended for <strong style="color: var(--text-main);">personal use</strong>. You alone are responsible for ensuring your usage complies with
                     <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer"
                        style="color: var(--primary);">YouTube's Terms of Service</a> and all applicable laws in your
                     jurisdiction.</p>
@@ -281,10 +286,10 @@
     <div id="toast" class="toast-container">Link copied!</div>
     <audio id="main-audio" preload="auto"></audio>
     <!-- App Logic -->
-    <script src="/static/api.js?v=2.13.0"></script>
-    <script src="/static/ui.js?v=2.13.0"></script>
-    <script src="/static/player.js?v=2.13.0"></script>
-    <script src="/static/main.js?v=2.13.0"></script>
+    <script src="/static/api.js?v=2.14.0"></script>
+    <script src="/static/ui.js?v=2.14.0"></script>
+    <script src="/static/player.js?v=2.14.0"></script>
+    <script src="/static/main.js?v=2.14.0"></script>
 </body>
 
 </html>
