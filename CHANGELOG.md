@@ -16,6 +16,12 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with local installer builds only (no CI). On-device mobile is a later CR |
 
+## 2.10.5 - 2026-12-28
+
+### Changed
+- Songs without a cover show a music note instead of a stock photo loaded from unsplash.com. It also works without
+  internet, and the controls of your system or lock screen show it too.
+
 ## 2.10.4 - 2026-12-28
 
 ### Changed

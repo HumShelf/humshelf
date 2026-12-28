@@ -63,6 +63,16 @@ def test_page_loads_its_styles_and_font_from_this_server() -> None:
     assert all(client.get(f"/static/vendor/inter/{name}").status_code == 200 for name in files)
 
 
+def test_placeholder_cover_comes_from_this_server() -> None:
+    sources = {path.name: path.read_text(encoding="utf-8") for path in (*_STATIC.glob("*.js"), _STATIC / "index.html")}
+    assert not [name for name, text in sources.items() if "unsplash" in text]
+    images = re.findall(r'<img[^>]*\ssrc="([^"]+)"', sources["index.html"])
+    images += re.findall(r"^const FALLBACK_THUMBNAIL = '([^']+)'", sources["ui.js"], re.MULTILINE)
+    assert "/static/assets/no-cover.png" in images
+    client = TestClient(app)
+    assert all(image.startswith("/static/") and client.get(image).status_code == 200 for image in images)
+
+
 def test_policy_allows_google_login_button() -> None:
     """Google's button needs its script, its stylesheet and a frame."""
     policy = TestClient(app).get("/").headers["content-security-policy"]

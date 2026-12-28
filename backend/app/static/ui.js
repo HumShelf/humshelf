@@ -1,5 +1,5 @@
 // ui.js - DOM & Rendering
-const FALLBACK_THUMBNAIL = 'https://images.unsplash.com/photo-1493225255756-d9584f8606e9?w=300&q=80';
+const FALLBACK_THUMBNAIL = '/static/assets/no-cover.png';
 
 /**
  * Escape text for use in an HTML template, both between tags and inside quoted attributes.
@@ -63,7 +63,8 @@ document.addEventListener('click', (event) => {
 // Image errors do not bubble, so listen in the capture phase.
 document.addEventListener('error', (event) => {
     const img = event.target;
-    if (img instanceof HTMLImageElement && img.src !== FALLBACK_THUMBNAIL) img.src = FALLBACK_THUMBNAIL;
+    // Compare the attribute, because img.src is always a full URL. Without this check, a missing picture loops forever.
+    if (img instanceof HTMLImageElement && img.getAttribute('src') !== FALLBACK_THUMBNAIL) img.src = FALLBACK_THUMBNAIL;
 }, true);
 
 const UI = {

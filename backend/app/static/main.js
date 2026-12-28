@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.10.4");
+console.log("HumShelf v2.10.5");
 
 const state = {
     user: null,

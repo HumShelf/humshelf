@@ -156,7 +156,7 @@ const PLAYER = {
         navigator.mediaSession.metadata = new MediaMetadata({
             title: track.title,
             artist: track.artist,
-            artwork: [{ src: track.thumbnail, sizes: '512x512', type: 'image/png' }]
+            artwork: [{ src: thumbnailUrl(track), sizes: '512x512', type: 'image/png' }]
         });
     }
 };
@@ -274,8 +274,7 @@ window.playTrack = async (trackId, title, artist, thumbnail) => {
     document.getElementById('player-title').innerText = title || "Unknown Title";
     document.getElementById('player-artist').innerText = artist || "Unknown Artist";
 
-    const validThumb = (thumbnail && thumbnail !== 'null') ? thumbnail : 'https://images.unsplash.com/photo-1493225255756-d9584f8606e9?w=300&q=80';
-    document.getElementById('player-img').src = validThumb;
+    document.getElementById('player-img').src = thumbnailUrl(track);
 
     UI.syncLikeButtons();
 
@@ -400,7 +399,7 @@ window.playPrevious = () => {
 };
 
 window.addToQueue = (id, title, artist, thumbnail, top = false) => {
-    const track = { id, title, artist, thumbnail: thumbnail || 'https://images.unsplash.com/photo-1493225255756-d9584f8606e9?w=300&q=80' };
+    const track = { id, title, artist, thumbnail: thumbnailUrl({ thumbnail }) };
     if (top) state.queue.unshift(track);
     else state.queue.push(track);
 
