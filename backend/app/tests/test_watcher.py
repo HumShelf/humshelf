@@ -5,12 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 from watchdog.events import DirCreatedEvent, FileCreatedEvent, FileMovedEvent
 
 from app import indexer, watcher
 from app.config import settings
-from app.main import app
 
 
 class _Clock:
@@ -138,9 +136,3 @@ def test_scan_file_reports_unreadable_file(tmp_path: Path) -> None:
     broken.write_bytes(b"")
     assert indexer.scan_file(broken, _EmptySession()) is False
     assert indexer.scan_file(tmp_path / "cover.jpg", _EmptySession()) is True
-
-
-def test_security_policy_allows_web_font() -> None:
-    policy = TestClient(app).get("/").headers["Content-Security-Policy"]
-    assert "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com" in policy
-    assert "font-src 'self' https://fonts.gstatic.com;" in policy

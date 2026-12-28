@@ -133,9 +133,9 @@ def _content_security_policy(path: str) -> str:
     return (
         "default-src 'self'; "
         f"{script_src}; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; "
+        "style-src 'self' 'unsafe-inline' https://accounts.google.com; "
         "frame-src https://accounts.google.com; "
-        "font-src 'self' https://fonts.gstatic.com; "
+        "font-src 'self'; "
         "img-src 'self' data: https:; "
         "connect-src 'self' https://accounts.google.com; "
         "media-src 'self' blob:; "
