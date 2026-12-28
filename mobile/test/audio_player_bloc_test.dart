@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/logic/blocs/audio_player_bloc.dart';
+import 'package:humshelf/logic/blocs/audio_player_bloc.dart';
 
 import 'fakes.dart';
 

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/logic/blocs/search_bloc.dart';
-import 'package:mobile/models/track.dart';
+import 'package:humshelf/logic/blocs/search_bloc.dart';
+import 'package:humshelf/models/track.dart';
 
 import 'fakes.dart';
 

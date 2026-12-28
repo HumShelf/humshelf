@@ -4,8 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mobile/repositories/api_client.dart';
-import 'package:mobile/repositories/auth_repository.dart';
+import 'package:humshelf/repositories/api_client.dart';
+import 'package:humshelf/repositories/auth_repository.dart';
 
 const _default = 'https://music.example/api/v1';
 const _desktop = 'http://192.168.1.5:8000/api/v1';

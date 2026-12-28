@@ -16,6 +16,16 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with local installer builds only (no CI). On-device mobile is a later CR |
 
+## 2.10.1 - 2026-12-28
+
+### Changed
+- The disclaimer no longer limits the whole app to non-commercial use, which contradicted the GPL-3.0 license. It now
+  describes the YouTube feature only.
+- New README with installation steps for Windows, macOS, Linux and Docker.
+
+### Fixed
+- Desktop: if the old MySpotify data was in use at the first start, HumShelf never tried again to move it.
+
 ## 2.10.0 - 2026-12-28
 
 **MySpotify is now called HumShelf.**

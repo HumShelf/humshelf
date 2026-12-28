@@ -1,82 +1,129 @@
-# 🎵 HumShelf
+# HumShelf
 
-A self-hosted, full-stack music ecosystem that bridges your local library with the vast universe of YouTube Music.
+**Your own music, streaming-style, on your own computer.** HumShelf plays your music collection in the browser, in a
+desktop window and on your phone. Hum a tune to find a song.
 
-> **🏠 Personal project.** This application was developed for my own personal use and is shared as-is. It is meant to be **installed and run by individuals on their own computers or home servers** — it is not a hosted service and is not intended for commercial or public deployment.
->
-> Repository: **https://github.com/HumShelf/humshelf**
+- Runs on your computer or home server. There is no HumShelf account and no hosted service.
+- Never changes your existing music files.
+- Free software under the [GPL-3.0](LICENSE).
 
-> **⚠️ Disclaimer.** This app uses **YouTube** as a source of freely available tracks and is provided strictly for **personal, non-commercial use**. You alone are responsible for ensuring your usage complies with [YouTube's Terms of Service](https://www.youtube.com/t/terms) and all applicable laws in your jurisdiction. **The author accepts no legal responsibility or liability** for how this software is used, for any content accessed through it, or for any consequences arising from its use. The software is provided "AS IS", without warranty of any kind.
+> **Status:** HumShelf is in active development, and there is no ready-made download yet. For now you run it from the source
+> code, as described below.
 
-![HumShelf Dashboard](static/assets/dashboard_preview.png)
+## Features
 
-## 🚀 Overview
+- **Your library:** MP3, FLAC, M4A, OGG and Opus files. New files appear by themselves.
+- **One search** for your own files and YouTube Music.
+- **Hum to search:** record ten seconds of humming, and HumShelf suggests the song. *Needs a Google Gemini API key.*
+- **AI radio:** when the queue ends, HumShelf continues with matching songs. *Needs a Groq API key.*
+- **Save tracks** from YouTube to your library, with tags and cover.
+- **Mobile app** for Android and iOS (built from source), with offline playback.
+- **Playlists, liked songs and several users** on a server.
 
-HumShelf is a high-performance, self-hosted music sanctuary. It eliminates subscription costs by combining a **FastAPI** backend with a lightweight, responsive **Vanilla JS** frontend. Designed to run on a **Raspberry Pi 5**, it can sit behind any HTTPS reverse proxy or tunnel (for example Cloudflare Tunnel in a separate **pi-infra** stack) and features a hybrid Android/Web architecture.
+See the [changelog](CHANGELOG.md) for everything that is new.
 
-## ✨ Key Features
+## Install
 
-- **Unified Search**: Seamlessly search local files and YouTube Music in a single view.
-- **Smart LRU Caching**: YouTube streams are kept on your SSD after 3 plays for offline efficiency.
-- **OS Integration**: Full support for **Media Session API**, enabling lock-screen controls and system metadata synchronization.
-- **AI Radio Mode**: When the queue ends, Groq LLM (GPT-OSS 20B) automatically curates 10 contextual track suggestions resolved via YouTube Music.
-- **Repeat Modes**: Repeat the current list or a single track. "Repeat all" loops the list instead of handing over to AI Radio Mode.
-- **Share Links**: Copy a link that opens and plays a track. The recipient needs a login on your server.
-- **Hum-to-Search**: Record 10 seconds of humming or singing; Gemini AI identifies the song and auto-fills the search bar (web + Flutter mobile).
-- **Permanent Library Import**: Save any YouTube track to your local library with tags, album art, and offline mobile playback.
-- **Self-Healing Indexer**: Background service that monitors your `/library` folder (MP3, FLAC, M4A, OGG, Opus) and updates the DB in real-time.
+### On your computer
 
-See [CHANGELOG.md](CHANGELOG.md) for all features, fixes and change requests by version.
+The simplest way, for one person. You need no Docker, domain or login.
 
-## 🛠 Tech Stack
+**Windows**
 
-### Backend
-- **Framework**: FastAPI (Python)
-- **Database**: SQLModel + SQLite
-- **Edge / TLS**: Not bundled here; use your own reverse proxy or tunnel (e.g. Caddy + `cloudflared` in **pi-infra**), or expose port `8000` directly for LAN use
-- **Authentication**: Google OAuth2 (Redirect Mode) & JWT
-- **AI Services**: Groq API (AI radio shuffle) · Google Gemini (hum-to-search melody identification)
+1. Install [Python](https://www.python.org/downloads/) 3.11 or newer, and tick **Add python.exe to PATH**.
+2. Install FFmpeg, and Deno for YouTube. Open PowerShell and run:
 
-### Frontend & Mobile
-- **Web**: Vanilla JavaScript (`api.js`, `player.js`, `ui.js`) with CSS Glassmorphism; served by the backend
-- **Flutter**: Native mobile app (`/mobile`) — BLoC state management, `just_audio`, offline playback, hum-to-search overlay
-- **Icons**: Lucide Icons
+   ```powershell
+   winget install Gyan.FFmpeg
+   winget install DenoLand.Deno
+   ```
 
-## 📂 Project Structure
+3. Download this repository (**Code > Download ZIP**), unpack it, and double-click `run-standalone.bat`.
 
-- `/backend`: FastAPI source, models, routers, and background services.
-- `/backend/app/static`: Web dashboard (HTML/JS/CSS).
-- `/mobile`: Flutter app (Android + iOS).
-- `docker-compose.yml`: Backend and DB init; optional external **`infra-net`** so a reverse proxy in **pi-infra** can reach `backend:8000`.
+The first start takes a few minutes. To build an installer that needs no Python, run `./build-installer.ps1`; it needs
+[Inno Setup](https://jrsoftware.org/isinfo.php).
 
-## 🚦 Getting Started
+**macOS and Linux**
 
-### Backend Deployment (Docker & RPi)
-1. Ensure your local library is mounted to `/app/library`.
-2. Configure your `.env` with `GOOGLE_CLIENT_ID`, `DOMAIN`, and optionally `GROQ_API_KEY` / `GEMINI_API_KEY`.
-3. Register **Authorized JavaScript origins** and **Authorized redirect URIs** in Google Cloud ([docs/local-setup.md](docs/local-setup.md), §6).
-4. Run `docker compose up -d --build`. The container runs as user 1000; set `PUID` and `PGID` in `.env` if your music folder belongs to someone else.
-5. Get your account. With Google login, put your email in `ADMIN_EMAILS` before you start. Without it, create the first
-   account in the mobile app, or on the server:
+Install Python 3.11 or newer, FFmpeg, and [Deno](https://deno.com/) for YouTube. Then run this in the folder of this repository:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+bash run-standalone.sh
+```
+
+**Choose your music folder**
+
+HumShelf reads its own `library` folder; the start window shows where it is. Copy music there, or set `MUSIC_PATH` to use the
+folder you already have. On Windows:
+
+```bat
+set "MUSIC_PATH=D:\Music"
+run-standalone.bat
+```
+
+Tracks that you save from YouTube go to the same folder.
+
+**Listen on your phone**
+
+Start `run-remote.bat` instead. It shows an address and a PIN for the [mobile app](mobile/README.md) in the same Wi-Fi.
+
+### On a home server with Docker
+
+For several users, or a computer that is always on, such as a Raspberry Pi 5.
+
+1. Prepare the settings:
+
+   ```bash
+   git clone https://github.com/HumShelf/humshelf.git
+   cd humshelf
+   cp .env.example .env
+   touch cookies.txt
+   docker network create infra-net
+   ```
+
+2. Edit `.env`. Set `JWT_SECRET` to a random value (`openssl rand -hex 32`), and `MUSIC_PATH` to a folder that contains `library`,
+   `cache` and `db`. Your music belongs in `library`. Empty the `DOMAIN`, `API_SUBDOMAIN`, `PUBLIC_API_BASE_URL` and `GOOGLE_...`
+   lines if you have no domain, and the two `..._API_KEY` lines if you have no keys. If your user id is not 1000, set `PUID` and `PGID`.
+3. To reach the server without a reverse proxy, create `docker-compose.override.yml`:
+
+   ```yaml
+   services:
+     backend:
+       ports:
+         - "8000:8000"
+       environment:
+         TRUSTED_PROXIES: ""
+   ```
+
+4. Start it with `docker compose up -d --build`.
+5. Create the first account. After that, registration is closed.
+
    ```bash
    docker compose exec backend curl -s http://localhost:8000/api/v1/auth/register \
      -H "Content-Type: application/json" -d '{"username": "me", "email": "me@example.com", "password": "..."}'
    ```
-   After that, registration is closed. List the Google emails of others in `ALLOWED_EMAILS`.
-6. Set up [backups](docs/docker.md#backups).
 
-### Flutter Mobile Build
-1. Install Flutter SDK and run `flutter pub get` in `/mobile`.
-2. Grant microphone permission (required for hum-to-search) — declared in `AndroidManifest.xml` and `Info.plist`.
-3. Build with your server's address and install the app on your phone; see [mobile/README.md](mobile/README.md).
+6. Open `http://<address of the server>:8000` and log in.
 
-## 📜 License
+Do not open port 8000 to the internet. Use a reverse proxy or tunnel with HTTPS instead. More about
+[Docker and backups](docs/docker.md), [Google login](docs/local-setup.md) and [YouTube cookies](docs/cookies-configuration.md).
 
-[GNU General Public License v3.0](LICENSE).
+## How it is built
 
-## 🔍 Maintenance & Monitoring
+| Folder | Content |
+|---|---|
+| `backend/` | Python server: FastAPI, SQLModel, SQLite |
+| `backend/app/static/` | Web player: plain JavaScript, no build step |
+| `mobile/` | Mobile app: Flutter |
 
-### Real-time Logs
-```bash
-docker compose logs -f backend
-```
+To contribute, start with [AGENTS.md](AGENTS.md), which describes the code style and the tests. The
+[technical specification](docs/system-specification.md) describes the API.
+
+## YouTube and your responsibility
+
+HumShelf can play and save tracks from YouTube. This is intended for personal use. You are responsible for following
+[YouTube's Terms of Service](https://www.youtube.com/t/terms) and the laws of your country.
+
+HumShelf comes without any warranty, as described in the [license](LICENSE). It is not connected to YouTube or Google.

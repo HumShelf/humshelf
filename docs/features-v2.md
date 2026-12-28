@@ -100,4 +100,4 @@ Tracked against the current web dashboard (`backend/app/static/`) and backend. U
 - **Quality-of-life web:** Persist queue in `sessionStorage`, optional “clear queue on navigate,” mini-player on small viewports.  
 - **Testing:** Smoke tests for auth, stream grant, and liked/playlist navigation (Playwright or similar).
 
-For API and deployment truth, prefer [system_specification.md](system_specification.md) and [docker.md](docker.md); this file remains the **product** wish list for player UX.
+For API and deployment truth, prefer [system-specification.md](system-specification.md) and [docker.md](docker.md); this file remains the **product** wish list for player UX.

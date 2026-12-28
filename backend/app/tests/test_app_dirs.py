@@ -103,9 +103,11 @@ def test_failed_move_keeps_using_the_old_folder(
     assert _paths(old / "db" / "myspotify.db") == before
     assert os.environ["DATA_DIR"] == str(old)
     assert os.environ["CACHE_DIR"] == str(old / "Cache" / "cache")
-    assert not folders["new"].exists()
+    assert Settings(APP_PROFILE="standalone").DATA_DIR == str(old)
+    assert not folders["new"].exists()  # Otherwise the next start would not try again.
 
-    monkeypatch.setenv("DATA_DIR", "")
+    for key in ("DATA_DIR", "CACHE_DIR", "TEMP_DIR"):
+        monkeypatch.setenv(key, "")
     app_dirs.move_former_data()  # The next start tries again.
     assert (folders["new"] / "library" / "a.mp3").is_file()
 

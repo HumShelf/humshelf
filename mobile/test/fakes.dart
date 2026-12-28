@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:mobile/logic/audio_handler.dart';
-import 'package:mobile/models/track.dart';
-import 'package:mobile/repositories/api_client.dart';
-import 'package:mobile/repositories/track_repository.dart';
-import 'package:mobile/services/download_service.dart';
+import 'package:humshelf/logic/audio_handler.dart';
+import 'package:humshelf/models/track.dart';
+import 'package:humshelf/repositories/api_client.dart';
+import 'package:humshelf/repositories/track_repository.dart';
+import 'package:humshelf/services/download_service.dart';
 
 Track track(String id) => Track(id: id, title: 'Title $id', sourceType: 'youtube', remoteId: 'yt-$id', duration: 100);
 

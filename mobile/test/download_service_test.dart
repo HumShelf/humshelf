@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mobile/models/track.dart';
-import 'package:mobile/services/download_service.dart';
+import 'package:humshelf/models/track.dart';
+import 'package:humshelf/services/download_service.dart';
 
 import 'fakes.dart';
 

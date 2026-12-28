@@ -8,15 +8,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mobile/logic/blocs/audio_player_bloc.dart';
-import 'package:mobile/logic/blocs/search_bloc.dart';
-import 'package:mobile/logic/blocs/session_cubit.dart';
-import 'package:mobile/main.dart';
-import 'package:mobile/repositories/api_client.dart';
-import 'package:mobile/repositories/auth_repository.dart';
-import 'package:mobile/repositories/track_repository.dart';
-import 'package:mobile/ui/screens/home_screen.dart';
-import 'package:mobile/ui/screens/login_screen.dart';
+import 'package:humshelf/logic/blocs/audio_player_bloc.dart';
+import 'package:humshelf/logic/blocs/search_bloc.dart';
+import 'package:humshelf/logic/blocs/session_cubit.dart';
+import 'package:humshelf/main.dart';
+import 'package:humshelf/repositories/api_client.dart';
+import 'package:humshelf/repositories/auth_repository.dart';
+import 'package:humshelf/repositories/track_repository.dart';
+import 'package:humshelf/ui/screens/home_screen.dart';
+import 'package:humshelf/ui/screens/login_screen.dart';
 
 import 'fakes.dart';
 

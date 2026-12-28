@@ -193,7 +193,7 @@ class Settings(BaseSettings):
     def _configure_standalone(self) -> None:
         """Compute OS user-data paths, create them, and provision a persistent local secret."""
         data_dir = Path(self.DATA_DIR) if self.DATA_DIR else app_dirs.data_dir()
-        cache_root = app_dirs.cache_root()
+        cache_root = data_dir / "Cache" if self.DATA_DIR else app_dirs.cache_root()
         self.DATA_DIR = str(data_dir)
 
         db_dir = data_dir / "db"

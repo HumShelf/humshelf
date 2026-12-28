@@ -1,4 +1,4 @@
-# MySpotify v4 — Brainstorm: Hide cold-miss latency behind user intent
+# HumShelf v4 — Brainstorm: Hide cold-miss latency behind user intent
 
 This document captures the next round of improvements after v3 shipped. The v3
 work (resolver + ffmpeg stream-copy + next-in-queue prefetch + upgraded
@@ -14,7 +14,7 @@ deciding what to click**.
 
 Related prior docs:
 - [features-v3.md](features-v3.md) — resolver + passthrough + prefetch work.
-- [system_specification.md](system_specification.md) — authoritative API/ops.
+- [system-specification.md](system-specification.md) — authoritative API/ops.
 - [docker.md](docker.md) — image build/rebuild + runtime checks.
 
 ---

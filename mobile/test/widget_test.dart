@@ -10,10 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:mobile/logic/blocs/session_cubit.dart';
-import 'package:mobile/repositories/api_client.dart';
-import 'package:mobile/repositories/auth_repository.dart';
-import 'package:mobile/ui/screens/login_screen.dart';
+import 'package:humshelf/logic/blocs/session_cubit.dart';
+import 'package:humshelf/repositories/api_client.dart';
+import 'package:humshelf/repositories/auth_repository.dart';
+import 'package:humshelf/ui/screens/login_screen.dart';
 
 void main() {
   Future<ApiClient> pumpLogin(

@@ -2,9 +2,9 @@
 
 ## 1. Objective
 
-Today MySpotify assumes a **self-hosted server** model: a backend on a Raspberry Pi, a registered `DOMAIN`, Google OAuth redirect URIs, and an HTTPS edge (Cloudflare Tunnel / reverse proxy in `pi-infra`). That is a high barrier — most people who would enjoy a personal Spotify alternative cannot register a domain or stand up a tunnel.
+Today HumShelf assumes a **self-hosted server** model: a backend on a Raspberry Pi, a registered `DOMAIN`, Google OAuth redirect URIs, and an HTTPS edge (Cloudflare Tunnel / reverse proxy in `pi-infra`). That is a high barrier — most people who would enjoy a personal Spotify alternative cannot register a domain or stand up a tunnel.
 
-**Goal:** Package MySpotify as a **self-contained application a non-technical user can download and run on their own computer** (Windows / macOS / Linux), with no domain, no tunnel, no reverse proxy, and no mandatory cloud accounts. The user double-clicks an installer, the app opens, they search and play, and their library grows on their own disk over time. A mobile path lets the phone act as a remote for that desktop instance (and, later, run fully on-device).
+**Goal:** Package HumShelf as a **self-contained application a non-technical user can download and run on their own computer** (Windows / macOS / Linux), with no domain, no tunnel, no reverse proxy, and no mandatory cloud accounts. The user double-clicks an installer, the app opens, they search and play, and their library grows on their own disk over time. A mobile path lets the phone act as a remote for that desktop instance (and, later, run fully on-device).
 
 This is **additive**. The existing server/tunnel deployment stays fully supported; Standalone Edition is a new run profile that reuses the same FastAPI backend and web UI.
 
@@ -77,7 +77,7 @@ These are the only hard external dependencies and the biggest reliability risk.
 
 ### 3.4 Installers
 
-- **Windows:** Inno Setup or MSIX → `MySpotify-Setup-x.y.z.exe`. Install per-user (no admin), Start-menu shortcut, optional run-at-login.
+- **Windows:** Inno Setup or MSIX → `HumShelf-Setup-x.y.z.exe`. Install per-user (no admin), Start-menu shortcut, optional run-at-login.
 - **macOS:** `.dmg` with a `.app` bundle. Note code-signing/notarization is needed to avoid Gatekeeper warnings (document as a known first-run "right-click → Open" step if unsigned).
 - **Linux:** **AppImage** (no install, portable) as primary; optionally a `.deb`.
 - All artifacts produced by CI (see §9) and attached to GitHub Releases.
@@ -104,14 +104,14 @@ The biggest friction in the current model is Google OAuth, which **requires a pu
 
 Replace hardcoded Docker `/app/...` paths with OS-appropriate, user-writable locations resolved at runtime (use the **`platformdirs`** package).
 
-Base dir = `platformdirs.user_data_dir("MySpotify", "iwozere")`:
+Base dir = `platformdirs.user_data_dir("HumShelf", appauthor=False)`:
 
 | Logical | Server default (today) | Standalone default |
 | :------ | :--------------------- | :----------------- |
-| Database | `/app/db/myspotify.db` | `<data>/db/myspotify.db` |
+| Database | `/app/db/humshelf.db` | `<data>/db/humshelf.db` |
 | Library  | `/app/library` | `<data>/library` (user can repoint to e.g. `~/Music`) |
 | Cache    | `/app/cache` | `<cache>/cache` |
-| Temp     | `/tmp/myspotify_cache` | `<cache>/temp` |
+| Temp     | `/tmp/humshelf_cache` | `<cache>/temp` |
 | Logs     | container stdout | `<data>/logs/` |
 
 - All of `DATABASE_URL`, `MUSIC_PATH`, `CACHE_DIR`, `TEMP_DIR` already exist as config; standalone just computes different defaults. No business-logic changes — keep reading them from config.
@@ -126,7 +126,7 @@ A phone cannot realistically run yt-dlp + ffmpeg server-side, so true "self-cont
 
 ### 6.1 Phase A — "Home Remote" (reuses existing Flutter app)
 - The desktop standalone instance can optionally bind to `0.0.0.0:<port>` (guarded by a pairing PIN, §4) so the phone on the same Wi-Fi connects to `http://<pc-lan-ip>:<port>`.
-- Add **mDNS/Bonjour advertisement** (`_myspotify._tcp`) from the desktop app and **discovery** in the Flutter settings screen, so the phone finds "MySpotify on Alex's-PC" without typing an IP.
+- Add **mDNS/Bonjour advertisement** (`_humshelf._tcp`) from the desktop app and **discovery** in the Flutter settings screen, so the phone finds "HumShelf on LIVING-ROOM-PC" without typing an IP.
 - Everything else (the entire `/api/v1` surface) already works — the mobile app just needs a discovered base URL instead of a typed domain.
 
 ### 6.2 Phase B — On-device (later, separate CR)

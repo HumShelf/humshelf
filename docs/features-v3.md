@@ -1,13 +1,13 @@
-# MySpotify v3 — Brainstorm: More sources & faster YouTube playback
+# HumShelf v3 — Brainstorm: More sources & faster YouTube playback
 
 This document captures improvement ideas discussed while analyzing the current
 state of the app. It is a wish-list / discussion draft, not a commitment. For
 authoritative API and deployment info, see
-[system_specification.md](system_specification.md) and [docker.md](docker.md).
+[system-specification.md](system-specification.md) and [docker.md](docker.md).
 
 Related prior docs:
 - [requirements.md](requirements.md) — original product requirements.
-- [featurev_v2.md](featurev_v2.md) — "quick wins" UX phase.
+- [features-v2.md](features-v2.md) — "quick wins" UX phase.
 
 ---
 
@@ -153,7 +153,7 @@ Grouped so you can pick what resonates. Items marked ⭐ are the highest ROI.
 ### Playback & UX (web)
 - ⭐ **Gapless + crossfade** by pre-loading the next track into a hidden
   `<audio>` (trivial with the queue already tracked).
-- ⭐ **Media Session action handlers** and `setPositionState` — featurev_v2
+- ⭐ **Media Session action handlers** and `setPositionState` — features-v2
   table says partial; lock-screen controls, seek, and prev/next still missing.
 - ⭐ **Keyboard shortcuts** (Space / arrows / M) — still "Not done".
 - **Autoplay radio on queue end** — backend endpoint
@@ -171,7 +171,7 @@ Grouped so you can pick what resonates. Items marked ⭐ are the highest ROI.
 ### Backend & infra
 - **Make `MAX_CACHE_SIZE_GB` env-configurable** and evict based on
   `UserActivity.play_count` instead of `atime` (current eviction fights the
-  "popular" rule — known gap in featurev_v2).
+  "popular" rule — known gap in features-v2).
 - **Update DB when cache file is deleted** (eviction currently leaves
   `is_cached=True` rows pointing at missing files; `tracks.py` has defensive
   code but the DB still drifts).
@@ -222,7 +222,7 @@ Grouped so you can pick what resonates. Items marked ⭐ are the highest ROI.
 3. ~~**Resolved-URL cache** — §2 item 5. Repeat plays feel local.~~ **In testing** (bundled with item 1, same TTL cache in `yt_resolver.py`).
 4. **Source dispatcher refactor** — §3. Unlocks SoundCloud / Bandcamp / radio /
    podcasts with the same signed-URL + cache machinery.
-5. **Finish featurev_v2** — Media Session actions + keyboard shortcuts +
+5. **Finish features-v2** — Media Session actions + keyboard shortcuts +
    autoplay radio on queue end.
 6. **Subsonic API surface** — multiplies the number of clients without us
    writing them.
