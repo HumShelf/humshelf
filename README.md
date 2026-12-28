@@ -3,6 +3,8 @@
 **Your own music, streaming-style, on your own computer.** HumShelf plays your music collection in the browser, in a
 desktop window and on your phone. Hum a tune to find a song.
 
+![The HumShelf web player with a small demo library of made-up songs](docs/images/player.png)
+
 - Runs on your computer or home server. There is no HumShelf account and no hosted service.
 - Never changes your existing music files.
 - Free software under the [GPL-3.0](LICENSE).
