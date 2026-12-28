@@ -71,7 +71,14 @@ where you can also turn on YouTube. Tracks that you save from YouTube go to the 
 
 **Listen on your phone**
 
-Start `run-remote.bat` instead. It shows an address and a PIN for the [mobile app](mobile/README.md) in the same Wi-Fi.
+Tick the box under **Settings > Phone** in the sidebar. HumShelf then shows an address and a PIN. Open the address in the
+phone's browser in the same Wi-Fi, or use the [mobile app](mobile/README.md). This is off by default, and the connection is
+not encrypted, so use it only in a network that you trust.
+
+**Hum to search**
+
+It needs your own [Google Gemini API key](https://aistudio.google.com/apikey). Paste it under **Settings > Hum to search**.
+Your recordings are sent to Google.
 
 ### On a home server with Docker
 

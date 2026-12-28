@@ -12,6 +12,8 @@ _FILE_NAME = "preferences.json"
 MUSIC_FOLDER = "music_folder"
 # True if the user turned YouTube on.
 YOUTUBE = "youtube"
+# True if phones in the same network may connect.
+PHONE_ACCESS = "phone_access"
 
 
 def load(data_dir: Path) -> dict[str, Any]:

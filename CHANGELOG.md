@@ -16,6 +16,21 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
+## 2.17.0 - 2026-12-28
+
+### Added
+- Desktop app: **Settings** in the sidebar lets phones in your network connect. It shows the address to open in the phone's
+  browser and a PIN. This is off by default and needs no restart.
+- Desktop app: the Google Gemini key for hum to search is entered in **Settings**, with a link to create one. HumShelf checks it
+  with Google before saving it.
+
+### Changed
+- Without a key for hum to search, the microphone button opens the field for it, or says that it is not set up.
+
+### Security
+- Desktop app: while phones may connect, the song list, search and play counts were readable in the network without the PIN. Now
+  they need it. This only concerned computers started with `run-remote.bat` or `HUMSHELF_REMOTE`.
+
 ## 2.16.0 - 2026-12-28
 
 ### Added

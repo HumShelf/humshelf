@@ -793,7 +793,7 @@ def get_cover(track_id: str, session: Session = Depends(get_session)) -> FileRes
     return FileResponse(path, media_type="image/jpeg", headers=headers)
 
 
-@router.get("/{track_id}/related")
+@router.get("/{track_id}/related", dependencies=[Depends(get_optional_user)])
 @limiter.limit("30/minute")
 def get_related(
     request: Request,

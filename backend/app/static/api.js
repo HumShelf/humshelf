@@ -172,6 +172,13 @@ const API = {
         body: new URLSearchParams({ username, password }),
     }),
 
+    /** Log in on a phone with the PIN that the desktop app shows. */
+    pair: (pin) => fetch(`${CONFIG.apiBase}/auth/pair`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin }),
+    }),
+
     getPublicConfig: () => fetch(`${CONFIG.apiBase}/config`),
 
     // Standalone Edition: auto-login the local single-user account (loopback-only on the backend).
@@ -200,6 +207,25 @@ const API = {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ enabled }),
+        }),
+
+    // Desktop edition only: phones in the same network, and the key for hum to search.
+    getPhoneAccess: () => apiFetch('/system/phone'),
+
+    setPhoneAccess: (enabled) =>
+        apiFetch('/system/phone', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled }),
+        }),
+
+    getHumKey: () => apiFetch('/system/hum-key'),
+
+    setHumKey: (key) =>
+        apiFetch('/system/hum-key', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key }),
         }),
 
     // Answers when the user closes the folder dialog, so give them time.

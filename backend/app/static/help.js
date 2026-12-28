@@ -1,6 +1,7 @@
 // help.js - Help window. Its clips are recorded with tools/help_clips/record.py.
 
-const isDesktop = () => CONFIG.profile === 'standalone';
+/** True on the computer that runs the desktop edition, but not on a phone that is connected to it. */
+const isDesktop = () => SETTINGS.available();
 
 /** What the window explains. `when` hides a topic that this edition or this user cannot use. */
 const HELP_TOPICS = [
@@ -51,8 +52,17 @@ const HELP_TOPICS = [
             'Hum or sing the melody for ten seconds.',
             'HumShelf searches for the song that it recognized.',
         ],
-        note: 'This needs a Google Gemini API key in the setting <strong>GEMINI_API_KEY</strong>. The recording is sent to '
-            + 'Google.',
+        note: 'This needs a Google Gemini API key. In the desktop app, enter it once under <strong>Settings</strong>. On a '
+            + 'server, its owner sets it. The recording is sent to Google.',
+    },
+    {
+        id: 'phone', icon: 'smartphone', title: 'Listen on your phone', when: isDesktop,
+        steps: [
+            'Click <strong>Settings</strong> at the bottom of the sidebar and tick the box under <strong>Phone</strong>.',
+            'If Windows asks, allow access in private networks.',
+            'Open the address in the browser of your phone, in the same Wi-Fi, and enter the PIN.',
+        ],
+        note: 'HumShelf has to stay open on the computer. The phone stays connected until you log out there.',
     },
     {
         id: 'rescan', icon: 'refresh-cw', title: 'When a new song is missing', when: () => state.user?.role === 'admin',

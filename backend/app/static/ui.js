@@ -50,6 +50,8 @@ const ACTIONS = {
     'remove-from-queue': (el) => removeFromQueue(Number(el.dataset.index)),
     'show-modal': (el) => { document.getElementById(el.dataset.modal).style.display = 'flex'; },
     'logout': () => logout(),
+    'open-settings': () => SETTINGS.open(),
+    'remove-hum-key': () => HUM_KEY.save(null),
     'open-help': () => HELP.open(),
     'show-help-topic': (el) => HELP.show(el.dataset.topic),
     'toggle-help-clip': (el) => HELP.toggleClip(el),

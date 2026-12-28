@@ -49,7 +49,8 @@ def _start_app(folder: Path, port: int) -> subprocess.Popen:
         **os.environ, "APP_PROFILE": "standalone", "DATA_DIR": str(data), "MUSIC_PATH": "",
         "DATABASE_URL": f"sqlite:///{(data / 'demo.db').as_posix()}", "CACHE_DIR": str(data / "cache"),
         "TEMP_DIR": str(data / "temp"), "YOUTUBE_ENABLED": "false", "GOOGLE_CLIENT_ID": "", "GOOGLE_CLIENT_SECRET": "",
-        "GEMINI_API_KEY": "", "GROQ_API_KEY": "", "JWT_SECRET": "only-for-recording-the-help-clips",
+        # Never used, because the clip about humming brings its own answer. Without a key, Settings would open.
+        "GEMINI_API_KEY": "only-for-recording", "GROQ_API_KEY": "", "JWT_SECRET": "only-for-recording-the-help-clips",
         # Only the button finds the new song in the clip about it.
         "WATCHER_SETTLE_SECONDS": "3600",
     }

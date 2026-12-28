@@ -20,7 +20,7 @@ from app.limiter_ext import limiter
 from app.middleware.local_host import LocalHostMiddleware
 from app.middleware.request_context import RequestContextMiddleware
 from app.routers import ai, auth, playlists, public_config, system, tracks
-from app.services import maintenance
+from app.services import maintenance, phone_access
 from app.services.track_merge import merge_duplicate_tracks
 from app.utils.logger import setup_logger
 from app.watcher import follow_library
@@ -88,10 +88,13 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
             pass
 
     maintenance_task = asyncio.create_task(maintenance.run_daily())
+    if settings.is_standalone():
+        await phone_access.resume(_app)
 
     _logger.info("Startup complete")
     yield
     maintenance_task.cancel()
+    await phone_access.close()
     _logger.info("Shutting down HumShelf Backend...")
 
 

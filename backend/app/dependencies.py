@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from app.api_constants import API_V1_PREFIX
 from app.auth_utils import token_matches_account, verify_token
+from app.config import settings
 from app.db import get_session
 from app.models import User
 
@@ -39,8 +40,19 @@ def get_optional_user(
     session: Session = Depends(get_session)
 ) -> Optional[User]:
     """
-    Optional dependency to retrieve the current user if a valid token is provided.
+    Return the current user if a valid token is provided.
+
+    Servers show their song list to visitors. The desktop app does not: without a login, everybody in the network could
+    read it while phones may connect.
     """
+    user = _user_of_token(token, session)
+    if user is None and settings.is_standalone():
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+
+def _user_of_token(token: Optional[str], session: Session) -> Optional[User]:
+    """Return the user that a token belongs to, or None if it is missing or not valid."""
     if not token or token in ["undefined", "null", "none"] or "." not in token:
         return None
     try:

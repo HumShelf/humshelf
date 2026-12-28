@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.16.0");
+console.log("HumShelf v2.17.0");
 
 const state = {
     user: null,
@@ -121,7 +121,7 @@ const submitLogin = async (event) => {
             }
             CONFIG.setupRequired = false; // If the login fails now, the next try must not register again.
         }
-        const res = await API.login(username, password);
+        const res = CONFIG.pairing ? await API.pair(password) : await API.login(username, password);
         const body = await res.json().catch(() => ({}));
         if (!res.ok) {
             UI.showToast(body.message || "Login failed, try again.");
@@ -146,6 +146,22 @@ const showSetup = () => {
     form.elements.password.minLength = 8;
     form.elements.password.placeholder = 'Password (at least 8 characters)';
     form.querySelector('button[type="submit"]').innerText = 'Create account';
+    document.getElementById('auth-modal').style.display = 'flex';
+};
+
+/** On a phone in the network of the desktop app, turn the login window into one that asks for the PIN. */
+const showPairing = () => {
+    CONFIG.pairing = true;
+    document.getElementById('auth-title').innerText = 'Connect to HumShelf';
+    document.getElementById('auth-text').innerText = 'Enter the PIN from Settings in HumShelf on your computer.';
+    const form = document.getElementById('login-form');
+    form.elements.username.hidden = true;
+    form.elements.username.required = false;
+    form.elements.password.type = 'text';
+    form.elements.password.inputMode = 'numeric';
+    form.elements.password.autocomplete = 'one-time-code';
+    form.elements.password.placeholder = 'PIN';
+    form.querySelector('button[type="submit"]').innerText = 'Connect';
     document.getElementById('auth-modal').style.display = 'flex';
 };
 
@@ -333,16 +349,6 @@ const initApp = async () => {
         await restoreSession();
     }
 
-    // Google Login
-    // For local development, allow viewing home tracks even if not logged in
-    try {
-        console.log('[App] Loading home tracks...');
-        await loadHome();
-        console.log('[App] Home tracks loaded.');
-    } catch (e) {
-        console.error('[App] Failed to load home tracks:', e);
-    }
-
     // Fetch system configuration (Google Client ID, etc.)
     try {
         console.log('[App] Fetching system config...');
@@ -354,6 +360,9 @@ const initApp = async () => {
             CONFIG.profile = sysConfig.profile;
             CONFIG.youtube = sysConfig.youtube_enabled;
             CONFIG.setupRequired = sysConfig.setup_required;
+            CONFIG.isDesktop = sysConfig.is_desktop;
+            CONFIG.humSearch = sysConfig.hum_search_enabled;
+            CONFIG.pairingEnabled = sysConfig.pairing_enabled;
             console.log('[App] System config loaded. Profile:', sysConfig.profile, 'auth:', sysConfig.auth_mode);
         } else {
             console.warn('[App] Failed to fetch system config:', configRes.status);
@@ -373,19 +382,26 @@ const initApp = async () => {
                 document.getElementById('auth-modal').style.display = 'none';
                 console.log('[Auth] Local auto-login as', state.user?.username);
             } else {
+                // Only the computer itself logs in without a PIN.
                 console.warn('[Auth] Local login failed:', res.status);
+                if (res.status === 403 && CONFIG.pairingEnabled) showPairing();
             }
         } catch (e) {
             console.error('[Auth] Local login error:', e);
         }
     }
 
+    // The desktop edition shows nothing to a phone without the PIN. Servers show their songs to visitors.
+    if (state.user || CONFIG.authMode !== 'local') {
+        await loadHome().catch((e) => console.error('[App] Failed to load home tracks:', e));
+    }
+
     // Google is only contacted if its login is configured.
     if (!state.user && CONFIG.googleClientId) initGoogleLogin();
     if (!state.user && CONFIG.setupRequired) showSetup();
 
-    // The desktop edition logs in by itself, so logging out makes no sense there.
-    document.getElementById('btn-logout').hidden = !state.user || CONFIG.authMode === 'local';
+    // The desktop edition logs in by itself, so logging out only makes sense on a phone that is connected to it.
+    document.getElementById('btn-logout').hidden = !state.user || (CONFIG.authMode === 'local' && SETTINGS.available());
     document.getElementById('btn-rescan').hidden = state.user?.role !== 'admin';
     document.getElementById('music-folder-form').addEventListener('submit', (event) => {
         event.preventDefault();
@@ -393,7 +409,8 @@ const initApp = async () => {
     });
     document.getElementById('new-playlist-form').addEventListener('submit', submitNewPlaylist);
     YOUTUBE.box().addEventListener('change', YOUTUBE.change);
-    if (state.user && CONFIG.profile === 'standalone') {
+    if (state.user && SETTINGS.available()) {
+        SETTINGS.init();
         MUSIC_FOLDER.init().catch((err) => console.error('[App] Music folder check failed:', err));
     }
 
@@ -910,8 +927,15 @@ window.triggerHumToSearch = async () => {
         return;
     }
 
+    if (!CONFIG.humSearch) {
+        if (SETTINGS.available()) SETTINGS.open('hum');
+        else UI.showToast("Hum to search is not set up on this HumShelf yet");
+        return;
+    }
+
     if (!navigator.mediaDevices?.getUserMedia) {
-        UI.showToast("Microphone not supported in this browser");
+        // Browsers offer the microphone only to pages with HTTPS and to this computer itself.
+        UI.showToast(window.isSecureContext ? "Microphone not supported in this browser" : "The microphone needs an HTTPS address");
         return;
     }
 

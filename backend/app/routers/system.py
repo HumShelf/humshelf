@@ -7,8 +7,8 @@ from app.db import get_session
 from app.dependencies import get_admin_user
 from app.indexer import count_songs, is_scanning, rescan
 from app.models import User
-from app.schemas import MusicFolderBody, YoutubeBody
-from app.services import music_folder, youtube_switch
+from app.schemas import HumKeyBody, MusicFolderBody, PhoneAccessBody, YoutubeBody
+from app.services import hum_key, music_folder, phone_access, youtube_switch
 from app.services.track_repair import repair_stale_tracks
 from app.utils.logger import setup_logger
 
@@ -74,6 +74,46 @@ def put_youtube(body: YoutubeBody) -> dict:
     except youtube_switch.YoutubeSwitchError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return youtube_switch.describe()
+
+
+@router.get("/phone", dependencies=[Depends(_desktop_only)])
+def get_phone_access() -> dict:
+    """
+    Tell whether phones in the same network can connect, with the address and the PIN for them.
+    """
+    return phone_access.describe()
+
+
+@router.put("/phone", dependencies=[Depends(_desktop_only)])
+async def put_phone_access(request: Request, body: PhoneAccessBody) -> dict:
+    """
+    Let phones in the same network connect, or stop that.
+    """
+    try:
+        await phone_access.change(body.enabled, request.app)
+    except phone_access.PhoneAccessError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return phone_access.describe()
+
+
+@router.get("/hum-key", dependencies=[Depends(_desktop_only)])
+def get_hum_key() -> dict:
+    """
+    Tell whether hum to search has a key. The key itself is not returned.
+    """
+    return hum_key.describe()
+
+
+@router.put("/hum-key", dependencies=[Depends(_desktop_only)])
+def put_hum_key(body: HumKeyBody) -> dict:
+    """
+    Check and store the key for hum to search, or remove it.
+    """
+    try:
+        hum_key.change(body.key)
+    except hum_key.HumKeyError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return hum_key.describe()
 
 
 @router.post("/index")

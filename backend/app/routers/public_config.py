@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from sqlmodel import Session
 
+from app.client_address import is_local_request
 from app.config import settings
 from app.db import get_session
 from app.public_api import api_v1_base_url
@@ -25,4 +26,9 @@ def get_public_config(request: Request, session: Session = Depends(get_session))
         # The web UI then offers to create the first account.
         "setup_required": setup_required(session),
         "youtube_enabled": settings.YOUTUBE_ENABLED,
+        # True on the computer that runs the desktop app, but not on a phone that is connected to it.
+        "is_desktop": settings.is_standalone() and is_local_request(request),
+        "hum_search_enabled": bool(settings.GEMINI_API_KEY),
+        # A phone in the same network then asks for the PIN.
+        "pairing_enabled": settings.pairing_enabled(),
     }

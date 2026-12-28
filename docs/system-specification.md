@@ -117,7 +117,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 
 | Endpoint | Method | Auth | Description |
 | :------- | :----- | :--- | :---------- |
-| `/api/v1/config` | GET | — | Public client settings (Google client ID, API base URL, version, plus `profile` and `auth_mode` for the web UI's login flow). |
+| `/api/v1/config` | GET | — | Public client settings (Google client ID, API base URL, version, plus `profile`, `auth_mode`, `is_desktop` and `pairing_enabled` for the web UI's login flow, and `hum_search_enabled`). |
 
 ### Tracks & playback
 
@@ -175,6 +175,8 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 | `/api/v1/system/storage` | GET | Admin | Disk usage of the music folder. |
 | `/api/v1/system/music-folder` | GET, PUT | Desktop | Read or choose the music folder. Standalone profile and loopback only. |
 | `/api/v1/system/youtube` | GET, PUT | Desktop | Read or change whether YouTube is used. Standalone profile and loopback only. |
+| `/api/v1/system/phone` | GET, PUT | Desktop | Read or change whether phones in the network can connect. Returns the address and the PIN while it is on. Standalone profile and loopback only. |
+| `/api/v1/system/hum-key` | GET, PUT | Desktop | See whether there is a Gemini key, or check and store one (null removes it). The key is never returned. Standalone profile and loopback only. |
 | `/api/v1/system/music-folder/browse` | POST | Desktop | Open the system's folder dialog; returns the chosen path or null. |
 
 Full request/response shapes and auth requirements are defined in the FastAPI routers under `backend/app/routers/`.
@@ -310,7 +312,8 @@ All settings live in `backend/app/config.py` and are populated from the `.env` f
 | `DATA_DIR` | OS user-data dir | Standalone only: root for DB, library, logs, and the persisted local JWT secret. Blank → `platformdirs` default. |
 | `YOUTUBE_ENABLED` | `false` | Search, play and save songs from YouTube. When off, YouTube is not contacted: search and lists only show songs on disk, others answer 403, and AI Shuffle picks from the library. The desktop app has a switch for it, unless this is set. |
 | `FFMPEG_PATH` | — | Absolute path to ffmpeg; blank resolves from PATH/venv. Standalone bundle points this at its vendored static build. |
-| `LOCAL_PAIRING_PIN` | — | Standalone "Home Remote" pairing PIN. When set (by the desktop launcher's remote mode), enables `POST /auth/pair` for LAN devices; empty disables it. |
+| `LOCAL_PAIRING_PIN` | — | Standalone "Home Remote" pairing PIN. Set by the switch for phones or the desktop launcher's remote mode; enables `POST /auth/pair` for LAN devices. Empty disables it. |
+| `PHONE_ACCESS_PORT` | `8810` | Standalone: port for phones, open only while the user lets them connect. Another one is used if it is taken. |
 | `DOMAIN` | — | Public hostname; used for OAuth redirect URIs and API base URL. Optional in standalone. |
 | `JWT_SECRET` | generated | Signs access and refresh tokens. If not set, a random one is stored as `secret.key` next to the database. |
 | `ALGORITHM` | `HS256` | JWT algorithm. |
@@ -347,7 +350,7 @@ All settings live in `backend/app/config.py` and are populated from the `.env` f
 | `PREFETCH_MAX_CONCURRENT` | 3 | Max simultaneous prefetch tasks. |
 | `GROQ_API_KEY` | — | Groq API key; AI shuffle disabled if unset. |
 | `GROQ_MODEL` | `openai/gpt-oss-20b` | Groq model for AI shuffle. |
-| `GEMINI_API_KEY` | — | Google Gemini API key; hum-to-search disabled if unset. |
+| `GEMINI_API_KEY` | — | Google Gemini API key; hum-to-search disabled if unset. In the desktop app the user enters it in Settings, unless this is set. |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model for melody identification. |
 | `IDENTIFY_MIN_CONFIDENCE` | `75` | Minimum Gemini confidence (0–100); lower scores return a not-found error. |
 | `GOOGLE_CLIENT_ID` | — | Google OAuth client ID. |

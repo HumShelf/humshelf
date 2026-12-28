@@ -42,6 +42,13 @@ _PROMPT = (
 )
 
 
+def forget_failures() -> None:
+    """Close the circuit breaker, because earlier failures may come from another key."""
+    global _gemini_fail_count, _gemini_open_until  # pylint: disable=global-statement
+    _gemini_fail_count = 0
+    _gemini_open_until = 0.0
+
+
 def base_mime(content_type: str) -> str:
     """Strip codec params: 'audio/webm;codecs=opus' → 'audio/webm'."""
     return content_type.split(";")[0].strip().lower()

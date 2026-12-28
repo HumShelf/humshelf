@@ -157,6 +157,30 @@ def _youtube(clip: Recorder, _music: Path) -> None:
     clip.hold(2.2)
 
 
+def _pretend_phone(page: Page, _music: Path) -> None:
+    """Show the switch without opening this computer to the network, and with an example address."""
+    states = {
+        False: {"enabled": False, "fixed": False, "address": None, "pin": None},
+        True: {"enabled": True, "fixed": False, "address": "http://192.168.1.20:8810", "pin": "274916"},
+    }
+    current = [False]
+
+    def _answer(route: Route) -> None:
+        if route.request.method == "PUT":
+            current[0] = True
+        route.fulfill(json=states[current[0]])
+
+    page.route("**/api/v1/system/phone", _answer)
+
+
+def _phone(clip: Recorder, _music: Path) -> None:
+    clip.hold(0.6)
+    clip.click(clip.page.locator("#btn-settings"))
+    clip.hold(1.0)
+    clip.click(clip.page.locator("#phone-enabled"))
+    clip.hold(3.0)
+
+
 CLIPS: dict[str, Clip] = {
     "choose-music": Clip(_choose_music, _show_other_folder, first_start=True),
     "find-and-play": Clip(_find_and_play),
@@ -164,6 +188,7 @@ CLIPS: dict[str, Clip] = {
     "likes": Clip(_likes),
     "queue": Clip(_queue),
     "hum": Clip(_hum, _recognize_melody),
+    "phone": Clip(_phone, _pretend_phone),
     "rescan": Clip(_rescan, _remove_songs),
     "youtube": Clip(_youtube, _pretend_youtube),
 }

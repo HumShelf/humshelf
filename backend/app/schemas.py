@@ -51,6 +51,14 @@ class YoutubeBody(BaseModel):
     enabled: bool
 
 
+class PhoneAccessBody(BaseModel):
+    enabled: bool
+
+
+class HumKeyBody(BaseModel):
+    key: Optional[str] = Field(default=None, max_length=256, description="Google Gemini API key; null removes it")
+
+
 class TokenPairResponse(BaseModel):
     access_token: str
     refresh_token: str

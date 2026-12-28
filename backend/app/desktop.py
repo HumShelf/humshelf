@@ -144,67 +144,6 @@ def _env_flag(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in ("1", "true", "yes")
 
 
-def _lan_ip() -> str:
-    """Best-effort primary LAN IPv4 address (for the phone to connect to). Falls back to 127.0.0.1."""
-    try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-            s.connect(("8.8.8.8", 80))  # no packets sent; just selects the outbound interface
-            return s.getsockname()[0]
-    except OSError:
-        return "127.0.0.1"
-
-
-def _load_or_create_pin(data_dir: str) -> str:
-    """Return the LAN pairing PIN: env override, else a persisted 6-digit code (generated once)."""
-    import secrets
-
-    override = os.environ.get("HUMSHELF_PAIRING_PIN", "").strip()
-    if override:
-        return override
-    pin_file = os.path.join(data_dir, "pair_pin") if data_dir else ""
-    try:
-        if pin_file and os.path.isfile(pin_file):
-            existing = open(pin_file, encoding="utf-8").read().strip()
-            if existing:
-                return existing
-        pin = f"{secrets.randbelow(1_000_000):06d}"
-        if pin_file:
-            with open(pin_file, "w", encoding="utf-8") as fh:
-                fh.write(pin)
-        return pin
-    except OSError:
-        return f"{secrets.randbelow(1_000_000):06d}"
-
-
-def _advertise_mdns(port: int):
-    """Advertise the service as ``_humshelf._tcp`` on the LAN so phones can discover it.
-
-    Returns a (Zeroconf, ServiceInfo) pair to unregister later, or None if zeroconf is unavailable.
-    """
-    try:
-        import socket as _socket
-
-        from zeroconf import ServiceInfo, Zeroconf
-    except Exception:
-        return None
-    try:
-        ip = _lan_ip()
-        info = ServiceInfo(
-            "_humshelf._tcp.local.",
-            f"HumShelf on {_socket.gethostname()}._humshelf._tcp.local.",
-            addresses=[_socket.inet_aton(ip)],
-            port=port,
-            properties={"path": "/", "api": "/api/v1"},
-            server=f"{_socket.gethostname()}.local.",
-        )
-        zc = Zeroconf()
-        zc.register_service(info)
-        return (zc, info)
-    except Exception as exc:
-        print(f"[desktop] mDNS advertisement unavailable ({exc}).")
-        return None
-
-
 def _frontend_mode() -> str:
     """Choose how to present the UI: 'none' (headless), 'browser', or 'window' (default)."""
     if _env_flag("HUMSHELF_NO_BROWSER"):
@@ -289,7 +228,10 @@ def main() -> int:
     bind_host = "0.0.0.0" if remote else "127.0.0.1"
     pin = ""
     if remote:
-        pin = _load_or_create_pin(settings.DATA_DIR)
+        from app.services import phone_access
+
+        pin = phone_access.load_or_create_pin(settings.DATA_DIR)
+        phone_access.set_launcher_port(port)
         settings.LOCAL_PAIRING_PIN = pin  # enables POST /auth/pair
 
     from app.main import app
@@ -307,7 +249,7 @@ def main() -> int:
     if remote:
         print("-" * 60)
         print("  Home Remote ENABLED - connect your phone on the same Wi-Fi:")
-        print(f"    Address : http://{_lan_ip()}:{port}")
+        print(f"    Address : http://{phone_access.network_address() or '<this computer>'}:{port}")
         print(f"    PIN     : {pin}")
     print("=" * 60)
 
@@ -324,19 +266,14 @@ def main() -> int:
     else:
         print(f"[desktop] Backend not healthy yet - presenting {url} anyway.")
 
-    mdns = _advertise_mdns(port) if remote else None
+    mdns = phone_access.announce(port) if remote else None
     if remote and mdns:
         print("[desktop] Discoverable on the LAN as '_humshelf._tcp'.")
 
     def _shutdown() -> None:
         print("\n[desktop] Shutting down...")
         if mdns:
-            try:
-                zc, info = mdns
-                zc.unregister_service(info)
-                zc.close()
-            except Exception:
-                pass
+            mdns.close()
         server.should_exit = True
         thread.join(timeout=10)
 

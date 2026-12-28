@@ -25,6 +25,8 @@ DEFAULT_YOUTUBE_PLAYER_CLIENT = "default"
 _SERVER_DB_DIR = Path("/app/db")
 # Value in the .env.example of older versions. Everybody knows it, so it must not sign logins.
 _EXAMPLE_JWT_SECRET = "your_random_jwt_secret_here"
+# In the data folder of the desktop app: the Gemini key that the user entered.
+GEMINI_KEY_FILE = "gemini.key"
 _SERVER_PATH_DEFAULTS = {
     "MUSIC_PATH": "/app/library",
     "CACHE_DIR": "/app/cache",
@@ -83,6 +85,8 @@ class Settings(BaseSettings):
     # POST /auth/pair lets a LAN device exchange this PIN for tokens. Set by the desktop
     # launcher when remote access is opted into; empty disables pairing.
     LOCAL_PAIRING_PIN: str = ""
+    # Port that phones connect to, if the user lets them. Another one is used if it is taken.
+    PHONE_ACCESS_PORT: int = 8810
 
     # Optional / Extra fields from .env. Paths default per-profile in _apply_profile when blank.
     MUSIC_PATH: str = ""
@@ -165,7 +169,9 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "openai/gpt-oss-20b"
 
     # --- Hum-to-Search (Gemini multimodal melody identification) ---
+    # The desktop app has a field for the key, which counts unless this setting is given.
     GEMINI_API_KEY: Optional[str] = None
+    _gemini_key_fixed: bool = PrivateAttr(default=True)
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     # Minimum confidence score (0-100) to accept a Gemini identification result.
     IDENTIFY_MIN_CONFIDENCE: int = 75
@@ -227,12 +233,23 @@ class Settings(BaseSettings):
         self._youtube_fixed = "YOUTUBE_ENABLED" in self.model_fields_set
         if not self._youtube_fixed:
             self.YOUTUBE_ENABLED = preferences.load(data_dir).get(preferences.YOUTUBE) is True
+        self._gemini_key_fixed = bool(self.GEMINI_API_KEY)
+        if not self._gemini_key_fixed:
+            self.GEMINI_API_KEY = self._stored_gemini_key(data_dir)
         if not self.CACHE_DIR:
             self.CACHE_DIR = str(cache_dir)
         if not self.TEMP_DIR:
             self.TEMP_DIR = str(temp_dir)
         if not self.JWT_SECRET:
             self.JWT_SECRET = self._load_or_create_local_secret(data_dir)
+
+    @staticmethod
+    def _stored_gemini_key(data_dir: Path) -> Optional[str]:
+        """Read the key that the user entered in the desktop app."""
+        try:
+            return (data_dir / GEMINI_KEY_FILE).read_text(encoding="utf-8").strip() or None
+        except (OSError, ValueError):
+            return None
 
     @staticmethod
     def _load_or_create_local_secret(data_dir: Path) -> str:
@@ -284,6 +301,10 @@ class Settings(BaseSettings):
     def youtube_is_fixed(self) -> bool:
         """True if the environment decides about YouTube, so that the desktop app cannot change it."""
         return self._youtube_fixed
+
+    def gemini_key_is_fixed(self) -> bool:
+        """True if the environment sets the Gemini key, so that the desktop app cannot change it."""
+        return self._gemini_key_fixed
 
     def ffmpeg_executable(self) -> str:
         """Resolve the ffmpeg binary; honors ``FFMPEG_PATH`` (bundled build in standalone)."""

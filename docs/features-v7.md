@@ -156,6 +156,7 @@ Add to `backend/app/config.py`:
 | `YTDLP_AUTO_UPDATE` | `True` | Daily self-update of yt-dlp in standalone. |
 | `DATA_DIR` | `platformdirs` user-data dir | Root for DB, library, cache, logs (drives the §5 defaults). |
 | `LOCAL_PAIRING_PIN` | — | Required before binding to `0.0.0.0` for phone access. |
+| `PHONE_ACCESS_PORT` | `8810` | Port of the second listener that the switch in Settings opens for phones (since 2.17.0). |
 
 `DOMAIN`, `GOOGLE_CLIENT_ID`, OAuth secrets become **optional** in standalone (no validation error when blank).
 
