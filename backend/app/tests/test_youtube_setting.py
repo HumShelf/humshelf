@@ -1,6 +1,8 @@
 """With YouTube turned off, nothing is loaded from it, and everything that is on disk still works."""
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Iterator
 
@@ -14,8 +16,8 @@ from app.main import app
 from app.models import SourceType, Track, User
 from app.routers import ai as ai_router
 from app.routers import tracks as tracks_router
-from app.services import library_import, streamer, youtube_switch, ytmusic
-from app.standalone import preferences
+from app.services import library_import, streamer, ytmusic
+from app.standalone import preferences, ytdlp_updater
 
 _URL = "/api/v1/system/youtube"
 _VIDEO = "abcdefghijk"
@@ -126,7 +128,7 @@ def _desktop(db: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> It
     monkeypatch.setattr(settings, "DATA_DIR", str(tmp_path))
     monkeypatch.setattr(settings, "YOUTUBE_ENABLED", False)
     monkeypatch.setattr(Settings, "youtube_is_fixed", lambda _self: False)
-    monkeypatch.setattr(youtube_switch, "prepare_ytdlp", lambda _folder: None)
+    monkeypatch.setattr(ytdlp_updater, "prepare_ytdlp", lambda _folder: None)
     app.dependency_overrides[get_current_user] = lambda: User(id="l", username="l", email="l@example.com", role="admin")
     yield TestClient(app, client=("127.0.0.1", 50000))
     app.dependency_overrides.clear()
@@ -149,3 +151,25 @@ def test_choice_is_refused_elsewhere(desktop: TestClient, monkeypatch: pytest.Mo
     monkeypatch.setattr(settings, "APP_PROFILE", "server")
     assert desktop.put(_URL, json={"enabled": True}).status_code == 404
     assert settings.YOUTUBE_ENABLED is False
+
+
+def test_build_without_youtube_cannot_turn_it_on(
+    desktop: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Microsoft Store version has no parts for YouTube."""
+    monkeypatch.setattr(Settings, "youtube_is_available", staticmethod(lambda: False))
+    monkeypatch.setenv("YOUTUBE_ENABLED", "true")
+    assert Settings(_env_file=None, APP_PROFILE="standalone", DATA_DIR=str(tmp_path)).YOUTUBE_ENABLED is False
+    refused = desktop.put(_URL, json={"enabled": True})
+    assert refused.status_code == 409 and "only your own music" in refused.json()["message"]
+    assert desktop.get("/api/v1/config").json()["youtube_available"] is False
+    assert settings.YOUTUBE_ENABLED is False
+
+
+def test_app_starts_without_the_parts_for_youtube() -> None:
+    """They are missing in the Microsoft Store version, so no module may need them when it is imported."""
+    missing = ["yt_dlp", "ytmusicapi", "app.standalone.ytdlp_updater"]
+    blocked = f"import sys; sys.modules.update(dict.fromkeys({missing})); "
+    result = subprocess.run([sys.executable, "-c", blocked + "import app.main, app.desktop"], capture_output=True,
+                            text=True, cwd=Path(__file__).parents[2], timeout=60, check=False)
+    assert result.returncode == 0, result.stderr

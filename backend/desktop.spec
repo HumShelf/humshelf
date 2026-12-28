@@ -11,6 +11,10 @@ Output: dist/HumShelf/  (run dist/HumShelf/HumShelf.exe)
 
 import os
 
+# The Microsoft Store version plays only the user's own music (build-standalone.ps1 -Store).
+STORE = os.environ.get("HUMSHELF_STORE") == "1"
+_YOUTUBE = ("yt_dlp", "yt_dlp_ejs", "ytmusicapi")  # yt_dlp_ejs: scripts that Deno runs for YouTube
+
 from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 datas: list = []
@@ -20,9 +24,7 @@ hiddenimports: list = []
 # Heavy / dynamic-import packages: pull in submodules + data files so they survive freezing.
 # yt_dlp in particular loads its extractors dynamically and must be collected wholesale.
 for _pkg in (
-    "yt_dlp",
-    "yt_dlp_ejs",  # scripts that Deno runs for YouTube
-    "ytmusicapi",
+    *(() if STORE else _YOUTUBE),
     "uvicorn",
     "google.genai",
     "google.auth",
@@ -50,8 +52,8 @@ datas += [("app/static", "app/static")]
 datas += [("app/migrations", "app/migrations")]
 hiddenimports += ["logging.config"]
 
-# Programs from build-standalone.ps1. They land in _internal/ffmpeg and _internal/deno.
-for _name in ("ffmpeg", "deno"):
+# Programs from build-standalone.ps1, which only YouTube needs. They land in _internal/ffmpeg and _internal/deno.
+for _name in () if STORE else ("ffmpeg", "deno"):
     _program = os.path.join("vendor", _name, f"{_name}.exe")
     if not os.path.exists(_program):
         raise SystemExit(f"{_program} is missing. Run build-standalone.ps1 instead of PyInstaller.")
@@ -66,7 +68,8 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "matplotlib", "PySide6", "PyQt5"],
+    excludes=["tkinter", "matplotlib", "PySide6", "PyQt5"]
+    + ([*_YOUTUBE, "app.standalone.ytdlp_updater"] if STORE else []),
     noarchive=False,
 )
 
@@ -93,5 +96,5 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name="HumShelf",
+    name="HumShelf-Store" if STORE else "HumShelf",
 )

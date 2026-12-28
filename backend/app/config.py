@@ -1,5 +1,6 @@
 """Environment-driven application settings (Pydantic ``BaseSettings``)."""
 
+import importlib.util
 import os
 import secrets
 import warnings
@@ -216,11 +217,13 @@ class Settings(BaseSettings):
         self.DATA_DIR = str(data_dir)
 
         db_dir = data_dir / "db"
-        library_dir = data_dir / "library"
+        library_dir = app_dirs.own_library(data_dir)
         logs_dir = data_dir / "logs"
         cache_dir = cache_root / "cache"
         temp_dir = cache_root / "temp"
-        for directory in (db_dir, library_dir, logs_dir, cache_dir, temp_dir):
+        # Outside of the data folder, the library is only created if the user chooses it.
+        own_folders = [library_dir] if library_dir.is_relative_to(data_dir) else []
+        for directory in (db_dir, *own_folders, logs_dir, cache_dir, temp_dir):
             try:
                 directory.mkdir(parents=True, exist_ok=True)
             except OSError as exc:
@@ -233,6 +236,8 @@ class Settings(BaseSettings):
         self._youtube_fixed = "YOUTUBE_ENABLED" in self.model_fields_set
         if not self._youtube_fixed:
             self.YOUTUBE_ENABLED = preferences.load(data_dir).get(preferences.YOUTUBE) is True
+        if not self.youtube_is_available():
+            self.YOUTUBE_ENABLED = False
         self._gemini_key_fixed = bool(self.GEMINI_API_KEY)
         if not self._gemini_key_fixed:
             self.GEMINI_API_KEY = self._stored_gemini_key(data_dir)
@@ -297,6 +302,11 @@ class Settings(BaseSettings):
     def is_standalone(self) -> bool:
         """True when running as the self-contained desktop app (``APP_PROFILE=standalone``)."""
         return self.APP_PROFILE == PROFILE_STANDALONE
+
+    @staticmethod
+    def youtube_is_available() -> bool:
+        """False in the Microsoft Store version, which is built without the parts for YouTube."""
+        return importlib.util.find_spec("yt_dlp") is not None
 
     def youtube_is_fixed(self) -> bool:
         """True if the environment decides about YouTube, so that the desktop app cannot change it."""

@@ -95,6 +95,8 @@ def change(path: Optional[str]) -> None:
         raise MusicFolderError("The folder is set by the MUSIC_PATH environment variable")
     chosen = _checked(path) if path is not None else None
     try:
+        if chosen is None:
+            indexer.own_library().mkdir(parents=True, exist_ok=True)
         preferences.save(Path(settings.DATA_DIR), **{preferences.MUSIC_FOLDER: chosen})
     except OSError as exc:
         raise MusicFolderError("The choice could not be saved") from exc

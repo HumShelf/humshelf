@@ -73,7 +73,7 @@ const HELP_TOPICS = [
         ],
     },
     {
-        id: 'youtube', icon: 'cloud', title: 'Turn on YouTube', when: isDesktop,
+        id: 'youtube', icon: 'cloud', title: 'Turn on YouTube', when: () => isDesktop() && CONFIG.youtubeAvailable,
         steps: [
             'Click <strong>Music sources</strong> at the bottom of the sidebar.',
             'Tick the box for YouTube. It works at once.',

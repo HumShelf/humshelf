@@ -1,10 +1,11 @@
 from functools import lru_cache
-from typing import Dict, List, Optional, cast
-
-from ytmusicapi import YTMusic
+from typing import TYPE_CHECKING, Dict, List, Optional, cast
 
 from app.config import settings
 from app.utils.logger import setup_logger
+
+if TYPE_CHECKING:
+    from ytmusicapi import YTMusic
 
 _logger = setup_logger(__name__)
 
@@ -12,8 +13,10 @@ YOUTUBE_OFF = "YouTube is turned off in HumShelf, so only songs from your librar
 
 
 @lru_cache(maxsize=1)
-def client() -> YTMusic:
+def client() -> "YTMusic":
     """Return the YouTube Music client. It is created on first use, so never while YouTube is turned off."""
+    from ytmusicapi import YTMusic  # Not part of the Microsoft Store version.
+
     return YTMusic()
 
 

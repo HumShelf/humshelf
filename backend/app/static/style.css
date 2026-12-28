@@ -1512,3 +1512,8 @@ body {
     font-weight: 600;
     user-select: text;
 }
+
+/* Microsoft Store version */
+.without-youtube .about-youtube {
+    display: none;
+}

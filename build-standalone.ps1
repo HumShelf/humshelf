@@ -16,7 +16,9 @@
 [CmdletBinding()]
 param(
     # Python that creates the build environment.
-    [string]$Python
+    [string]$Python,
+    # Build dist\HumShelf-Store for the Microsoft Store: without YouTube, and so without FFmpeg and Deno.
+    [switch]$Store
 )
 
 $ErrorActionPreference = "Stop"
@@ -79,27 +81,32 @@ Invoke-Python @("-m", "pip", "install", "--quiet", "--disable-pip-version-check"
     "-r", (Join-Path $backend "requirements-build.txt"))
 
 # 2. Programs that the app starts
-Get-Program "ffmpeg" $ffmpegUrl $ffmpegSha @("ffmpeg.exe", "LICENSE")
-Get-Program "deno" $denoUrl $denoSha @("deno.exe")
+if (-not $Store) {
+    Get-Program "ffmpeg" $ffmpegUrl $ffmpegSha @("ffmpeg.exe", "LICENSE")
+    Get-Program "deno" $denoUrl $denoSha @("deno.exe")
+}
 
 # 3. Icon and licenses
 $icon = Join-Path $repo "build\humshelf.ico"
 Invoke-Python @("-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGBA').save(sys.argv[2])",
     (Join-Path $repo "icon.png"), $icon)
-Invoke-Python @((Join-Path $backend "packaging\third_party.py"), (Join-Path $repo "build\THIRD-PARTY.txt"),
-    (Join-Path $vendor "ffmpeg\LICENSE"))
+if ($Store) { $licenses = @("--without", "yt-dlp", "yt-dlp-ejs", "ytmusicapi") }
+else { $licenses = @("--ffmpeg-license", (Join-Path $vendor "ffmpeg\LICENSE")) }
+Invoke-Python (@((Join-Path $backend "packaging\third_party.py"), (Join-Path $repo "build\THIRD-PARTY.txt")) + $licenses)
 
 # 4. Freeze. Run from backend\ so the relative paths in the spec resolve.
 Write-Host "[build] Running PyInstaller (this takes a few minutes)..."
 Push-Location $backend
+$env:HUMSHELF_STORE = if ($Store) { "1" } else { "" }
 try {
     Invoke-Python @("-m", "PyInstaller", "desktop.spec", "--noconfirm", "--log-level", "WARN",
-        "--distpath", (Join-Path $repo "dist"), "--workpath", (Join-Path $repo "build\pyinstaller"))
+        "--distpath", (Join-Path $repo "dist"), "--workpath", (Join-Path $repo $(if ($Store) { "build\pyinstaller-store" } else { "build\pyinstaller" })))
 } finally {
+    $env:HUMSHELF_STORE = ""
     Pop-Location
 }
 
-$out = Join-Path $repo "dist\HumShelf"
+$out = Join-Path $repo $(if ($Store) { "dist\HumShelf-Store" } else { "dist\HumShelf" })
 Copy-Item (Join-Path $repo "LICENSE") (Join-Path $out "LICENSE.txt")
 Copy-Item (Join-Path $repo "build\THIRD-PARTY.txt") $out
 $mb = [math]::Round((Get-ChildItem $out -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)

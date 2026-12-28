@@ -5,7 +5,6 @@ from pathlib import Path
 
 from app.config import settings
 from app.standalone import preferences
-from app.standalone.ytdlp_updater import prepare_ytdlp
 from app.utils.logger import setup_logger
 
 _logger = setup_logger(__name__)
@@ -27,6 +26,8 @@ def change(enabled: bool) -> None:
     Raises:
         YoutubeSwitchError: If the choice cannot be changed or stored.
     """
+    if not settings.youtube_is_available():
+        raise YoutubeSwitchError("This version of HumShelf plays only your own music")
     if settings.youtube_is_fixed():
         raise YoutubeSwitchError("This is set by the YOUTUBE_ENABLED environment variable")
     try:
@@ -36,5 +37,7 @@ def change(enabled: bool) -> None:
     settings.YOUTUBE_ENABLED = enabled
     _logger.info("YouTube: %s", "on" if enabled else "off")
     if enabled:
-        # Skipped at the start while YouTube was off.
+        # Not part of every build. Skipped at the start while YouTube was off.
+        from app.standalone.ytdlp_updater import prepare_ytdlp
+
         threading.Thread(target=prepare_ytdlp, args=(settings.DATA_DIR,), name="yt-dlp", daemon=True).start()

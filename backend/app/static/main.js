@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.17.0");
+console.log("HumShelf v2.18.0");
 
 const state = {
     user: null,
@@ -277,7 +277,7 @@ const MUSIC_FOLDER = {
     },
 
     show: (folder) => {
-        YOUTUBE.load();
+        if (CONFIG.youtubeAvailable) YOUTUBE.load();
         MUSIC_FOLDER.el('title').innerText = folder.chosen || folder.fixed ? 'Music sources' : 'Where is your music?';
         MUSIC_FOLDER.el('path').value = folder.is_own && !folder.fixed ? '' : folder.path;
         MUSIC_FOLDER.el('path').disabled = folder.fixed;
@@ -362,6 +362,8 @@ const initApp = async () => {
             CONFIG.authMode = sysConfig.auth_mode;
             CONFIG.profile = sysConfig.profile;
             CONFIG.youtube = sysConfig.youtube_enabled;
+            CONFIG.youtubeAvailable = sysConfig.youtube_available;
+            document.body.classList.toggle('without-youtube', !sysConfig.youtube_available);
             CONFIG.setupRequired = sysConfig.setup_required;
             CONFIG.isDesktop = sysConfig.is_desktop;
             CONFIG.humSearch = sysConfig.hum_search_enabled;

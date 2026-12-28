@@ -15,6 +15,7 @@ from app.config import settings
 from app.db import engine
 from app.models import SourceType, Track
 from app.services.covers import find_cover, update_cover
+from app.standalone import app_dirs
 from app.utils.logger import setup_logger
 
 _logger = setup_logger(__name__)
@@ -311,8 +312,8 @@ def forget_missing_files(removed: Path, session: Session) -> int:
 
 
 def own_library() -> Path:
-    """Return the library folder inside the data folder of the desktop app."""
-    return Path(settings.DATA_DIR) / "library"
+    """Return the desktop app's own library folder, for users without a music folder."""
+    return app_dirs.own_library(Path(settings.DATA_DIR))
 
 
 def hide_other_folders(session: Session) -> int:

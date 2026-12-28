@@ -129,3 +129,29 @@ def test_server_keeps_an_existing_database(
     monkeypatch.setattr(config, "_SERVER_DB_DIR", tmp_path)
     monkeypatch.setenv("DATABASE_URL", "")
     assert Settings(APP_PROFILE="server").DATABASE_URL == f"sqlite:///{(tmp_path / expected).as_posix()}"
+
+
+def test_store_app_uses_its_own_folders(
+    folders: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows deletes the folders of a Store app with the app, so the user's songs must not be there."""
+    monkeypatch.setattr(app_dirs, "store_package", lambda: "HumShelf_abc")
+    monkeypatch.setattr(platformdirs, "user_music_dir", lambda: str(tmp_path / "Music"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
+    monkeypatch.setenv("MUSIC_PATH", "")
+    monkeypatch.setenv("DATABASE_URL", "")
+    folders["old"].mkdir(parents=True)
+    package = tmp_path / "Local" / "Packages" / "HumShelf_abc"
+
+    app_dirs.move_former_data()
+    settings = Settings(_env_file=None, APP_PROFILE="standalone")
+
+    assert folders["old"].is_dir() and not folders["new"].exists()
+    assert settings.DATA_DIR == str(package / "LocalState")
+    assert settings.CACHE_DIR == str(package / "LocalCache" / "cache")
+    assert settings.MUSIC_PATH == str(tmp_path / "Music" / "HumShelf")
+    assert not Path(settings.MUSIC_PATH).exists()
+
+
+def test_tests_do_not_run_in_a_store_package() -> None:
+    assert app_dirs.store_package() is None

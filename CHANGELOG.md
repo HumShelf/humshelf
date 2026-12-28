@@ -16,6 +16,11 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
+## 2.18.0 - unreleased
+
+### Added
+- A test package for the [Microsoft Store](docs/microsoft-store.md). This version plays only your own music, without YouTube.
+
 ## 2.17.0 - 2026-12-28
 
 ### Added

@@ -117,7 +117,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 
 | Endpoint | Method | Auth | Description |
 | :------- | :----- | :--- | :---------- |
-| `/api/v1/config` | GET | — | Public client settings (Google client ID, API base URL, version, plus `profile`, `auth_mode`, `is_desktop` and `pairing_enabled` for the web UI's login flow, and `hum_search_enabled`). |
+| `/api/v1/config` | GET | — | Public client settings (Google client ID, API base URL, version, plus `profile`, `auth_mode`, `is_desktop` and `pairing_enabled` for the web UI's login flow, `hum_search_enabled`, `youtube_enabled` and `youtube_available`). |
 
 ### Tracks & playback
 

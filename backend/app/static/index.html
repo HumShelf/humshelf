@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HumShelf Dashboard</title>
     <!-- Inter font -->
-    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.17.0">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.18.0">
     <link rel="icon" type="image/png" href="/static/assets/favicon.png">
     <link rel="apple-touch-icon" href="/static/assets/favicon.png">
     <!-- Lucide icons 1.96.0, unchanged except for the removed source map link (a newer release can drop icons) -->
-    <script src="/static/vendor/lucide.min.js?v=2.17.0"></script>
+    <script src="/static/vendor/lucide.min.js?v=2.18.0"></script>
     <!-- Custom Style -->
-    <link rel="stylesheet" href="/static/style.css?v=2.17.0">
+    <link rel="stylesheet" href="/static/style.css?v=2.18.0">
 </head>
 
 <body>
@@ -74,7 +74,7 @@
                         <i data-lucide="circle-help"></i> <span>Help</span>
                     </button>
                     <button id="btn-music-folder" class="btn-footer" type="button" data-action="open-music-folder"
-                            title="Choose your music folder, and turn YouTube on or off" hidden>
+                            title="Choose where your music comes from" hidden>
                         <i data-lucide="folder"></i> <span>Music sources</span>
                     </button>
                     <button id="btn-settings" class="btn-footer" type="button" data-action="open-settings"
@@ -105,7 +105,7 @@
                     <button id="btn-logout" class="btn-footer" type="button" data-action="logout" title="Log out" hidden>
                         <i data-lucide="log-out"></i> <span>Log out</span>
                     </button>
-                    <span id="app-version">v2.17.0</span>
+                    <span id="app-version">v2.18.0</span>
                 </div>
             </aside>
 
@@ -236,8 +236,8 @@
                 <button class="btn-icon" data-action="hide-modal" data-modal="music-folder-modal"><i
                         data-lucide="x"></i></button>
             </div>
-            <p class="music-folder-text">HumShelf reads the songs in this folder and never changes them. Tracks that you
-                save from YouTube are added to it.</p>
+            <p class="music-folder-text">HumShelf reads the songs in this folder and never changes them. <span
+                    class="about-youtube">Tracks that you save from YouTube are added to it.</span></p>
             <form id="music-folder-form">
                 <div class="music-folder-row">
                     <input type="text" id="music-folder-path" class="search-input" placeholder="Full path of the folder"
@@ -246,7 +246,7 @@
                         data-action="browse-music-folder">Browse...</button>
                 </div>
                 <p id="music-folder-error" class="music-folder-error" role="alert"></p>
-                <label class="youtube-switch">
+                <label class="youtube-switch about-youtube">
                     <input type="checkbox" id="youtube-enabled">
                     <span>Also search and play music from YouTube. While this is off, HumShelf does not contact
                         YouTube.</span>
@@ -356,7 +356,7 @@
                 <p><strong style="color: var(--text-main);">Free software.</strong> HumShelf is made to be installed
                     and run on your own computer or home server. It is not a hosted service. Its license is the GNU
                     General Public License, version 3.</p>
-                <p>HumShelf can also play tracks from <strong style="color: var(--text-main);">YouTube</strong> if
+                <p class="about-youtube">HumShelf can also play tracks from <strong style="color: var(--text-main);">YouTube</strong> if
                     you turn that on. The feature is intended for <strong style="color: var(--text-main);">personal use</strong>. You alone are responsible for ensuring your usage complies with
                     <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer"
                        style="color: var(--primary);">YouTube's Terms of Service</a> and all applicable laws in your
@@ -376,12 +376,12 @@
     <div id="toast" class="toast-container">Link copied!</div>
     <audio id="main-audio" preload="auto"></audio>
     <!-- App Logic -->
-    <script src="/static/api.js?v=2.17.0"></script>
-    <script src="/static/ui.js?v=2.17.0"></script>
-    <script src="/static/settings.js?v=2.17.0"></script>
-    <script src="/static/help.js?v=2.17.0"></script>
-    <script src="/static/player.js?v=2.17.0"></script>
-    <script src="/static/main.js?v=2.17.0"></script>
+    <script src="/static/api.js?v=2.18.0"></script>
+    <script src="/static/ui.js?v=2.18.0"></script>
+    <script src="/static/settings.js?v=2.18.0"></script>
+    <script src="/static/help.js?v=2.18.0"></script>
+    <script src="/static/player.js?v=2.18.0"></script>
+    <script src="/static/main.js?v=2.18.0"></script>
 </body>
 
 </html>

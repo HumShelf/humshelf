@@ -4,10 +4,13 @@ This module must not import ``app.config``: the launcher moves the old folder be
 the new one, are loaded.
 """
 
+import ctypes
 import os
 import sqlite3
+import sys
 from contextlib import closing
 from pathlib import Path
+from typing import Optional
 
 APP_NAME = "HumShelf"
 DATABASE_NAME = "humshelf.db"
@@ -18,8 +21,41 @@ _FORMER_AUTHOR = "iwozere"
 _FORMER_DATABASE_NAME = "myspotify.db"
 
 
+def store_package() -> Optional[str]:
+    """Return the family name of the Microsoft Store package that this process belongs to, or None outside of one."""
+    if sys.platform != "win32":
+        return None
+    length = ctypes.c_uint32(256)
+    name = ctypes.create_unicode_buffer(length.value)
+    failed = ctypes.WinDLL("kernel32").GetCurrentPackageFamilyName(ctypes.byref(length), name)
+    return None if failed else name.value
+
+
+def _store_folder(name: str) -> Optional[Path]:
+    """
+    Return a folder of the Store package, or None outside of one.
+
+    Windows redirects what a Store app writes to the usual folders, and shows it the files of an app that was installed
+    in another way. The folders of the package are not redirected. Uninstalling the app deletes them.
+    """
+    package = store_package()
+    return Path(os.environ["LOCALAPPDATA"]) / "Packages" / package / name if package else None
+
+
+def own_library(data: Path) -> Path:
+    """Return the app's own music folder. For the Store app it is in the user's music, to outlast the app."""
+    if store_package() is None:
+        return data / "library"
+    from platformdirs import user_music_dir
+
+    return Path(user_music_dir()) / APP_NAME
+
+
 def data_dir() -> Path:
     """Return the per-user data folder: database, library, logs and secrets."""
+    store_folder = _store_folder("LocalState")
+    if store_folder:
+        return store_folder
     try:
         from platformdirs import user_data_dir
 
@@ -29,7 +65,10 @@ def data_dir() -> Path:
 
 
 def cache_root() -> Path:
-    """Return the per-user cache folder. On Windows it is inside the data folder."""
+    """Return the per-user cache folder. On Windows it is inside the data folder, except for the Store app."""
+    store_folder = _store_folder("LocalCache")
+    if store_folder:
+        return store_folder
     try:
         from platformdirs import user_cache_dir
 
@@ -75,7 +114,8 @@ def move_former_data() -> None:
     """
     old_data, old_cache = _former_dirs()
     new_data, new_cache = data_dir(), cache_root()
-    if os.environ.get("DATA_DIR") or not old_data.is_dir() or new_data.exists():
+    # The Store app has never had the former name, and must not move the files of another installation.
+    if store_package() or os.environ.get("DATA_DIR") or not old_data.is_dir() or new_data.exists():
         return
     # Longest path first: on Windows the cache is inside the data folder.
     moves = [(old_cache, new_cache), (old_data, new_data)]

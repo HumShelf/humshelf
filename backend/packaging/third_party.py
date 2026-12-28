@@ -1,9 +1,9 @@
 """Write the licenses of everything that the Windows build contains into one text file.
 
-Usage: python third_party.py <output file> <ffmpeg license file>
+The Microsoft Store version contains neither FFmpeg and Deno nor the packages for YouTube.
 """
 
-import sys
+import argparse
 from importlib.metadata import Distribution, distributions
 from pathlib import Path
 
@@ -17,10 +17,10 @@ _FFMPEG = """FFmpeg (separate program, GPL version 3)
 Build: https://github.com/GyanD/codexffmpeg/releases
 Source code of FFmpeg and of the libraries in it: https://www.gyan.dev/ffmpeg/builds/ and https://ffmpeg.org/download.html
 """
-_OTHERS = """Deno (separate program, MIT License, Copyright 2018-2026 the Deno authors)
+_DENO = """Deno (separate program, MIT License, Copyright 2018-2026 the Deno authors)
 Source code: https://github.com/denoland/deno
-
-Python (Python Software Foundation License)
+"""
+_OTHERS = """Python (Python Software Foundation License)
 https://docs.python.org/3/license.html
 
 Lucide icons and the Inter font: see the files in _internal/app/static/vendor.
@@ -44,11 +44,19 @@ def _describe(package: Distribution) -> str:
 
 def main() -> None:
     """Write the file."""
-    output, ffmpeg_license = Path(sys.argv[1]), Path(sys.argv[2])
+    parser = argparse.ArgumentParser(description="Collect the licenses of the Windows build.")
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--ffmpeg-license", type=Path, help="leave it out for a build without FFmpeg and Deno")
+    parser.add_argument("--without", nargs="*", default=[], metavar="package", help="packages not in the build")
+    options = parser.parse_args()
     packages = sorted(distributions(), key=lambda package: package.metadata["Name"].lower())
-    parts = [_INTRO, _FFMPEG + "\n" + ffmpeg_license.read_text(encoding="utf-8", errors="replace"), _OTHERS]
+    packages = [package for package in packages if package.metadata["Name"].lower() not in options.without]
+    parts = [_INTRO]
+    if options.ffmpeg_license:
+        parts += [_FFMPEG + "\n" + options.ffmpeg_license.read_text(encoding="utf-8", errors="replace"), _DENO]
+    parts.append(_OTHERS)
     parts += [_describe(package) for package in packages]
-    output.write_text(f"\n\n{_LINE}\n\n".join(parts), encoding="utf-8")
+    options.output.write_text(f"\n\n{_LINE}\n\n".join(parts), encoding="utf-8")
 
 
 if __name__ == "__main__":

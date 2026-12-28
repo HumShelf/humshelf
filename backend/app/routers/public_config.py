@@ -25,6 +25,8 @@ def get_public_config(request: Request, session: Session = Depends(get_session))
         "auth_mode": settings.auth_mode(),
         # The web UI then offers to create the first account.
         "setup_required": setup_required(session),
+        # False in the Microsoft Store version: the web UI then does not mention YouTube.
+        "youtube_available": settings.youtube_is_available(),
         "youtube_enabled": settings.YOUTUBE_ENABLED,
         # True on the computer that runs the desktop app, but not on a phone that is connected to it.
         "is_desktop": settings.is_standalone() and is_local_request(request),
