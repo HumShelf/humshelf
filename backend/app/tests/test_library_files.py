@@ -5,12 +5,16 @@ from types import SimpleNamespace
 from typing import Any, Optional
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 from watchdog.events import DirDeletedEvent, FileDeletedEvent, FileMovedEvent
 
 from app import indexer, watcher
 from app.config import settings
-from app.models import SourceType, Track
+from app.dependencies import get_current_user
+from app.main import app
+from app.models import SourceType, Track, User
+from app.routers import system
 
 
 class _Audio(dict):
@@ -100,3 +104,56 @@ def test_watcher_follows_moves_and_deletions(
     assert path_after(FileDeletedEvent(str(new)), handler.on_deleted) == str(new)
     new.unlink()
     assert path_after(DirDeletedEvent(str(tmp_path)), handler.on_deleted) is None
+
+
+def test_rescan_finds_new_moved_and_deleted_files(
+    db: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "MUSIC_PATH", str(tmp_path))
+    moved, deleted = _file(tmp_path / "a", "moved.flac"), _file(tmp_path / "a", "deleted.flac")
+    indexer.rescan()
+    before = {track.title: track.id for track in db.exec(select(Track)).all()}
+    (tmp_path / "b").mkdir()
+    moved.rename(tmp_path / "b" / "moved.flac")
+    deleted.unlink()
+    _file(tmp_path, "new.flac")
+
+    indexer.rescan()
+
+    db.expire_all()
+    paths = {track.title: track.local_path for track in db.exec(select(Track)).all()}
+    assert paths == {
+        "Björk moved": str(tmp_path / "b" / "moved.flac"),
+        "Björk deleted": None,
+        "Björk new": str(tmp_path / "new.flac"),
+    }
+    assert db.get(Track, before["Björk moved"]) is not None
+    assert indexer.count_songs(db) == 2
+
+
+def test_rescan_keeps_songs_of_a_drive_that_is_not_connected(
+    db: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "MUSIC_PATH", str(tmp_path / "drive"))
+    song = _file(tmp_path / "drive", "song.flac")
+    indexer.rescan()
+    song.unlink()
+    indexer.rescan()
+    db.expire_all()
+    assert db.exec(select(Track)).one().local_path == str(song)
+
+
+@pytest.mark.parametrize("role, scanning, status, started", [
+    ("admin", False, 200, 1), ("admin", True, 200, 0), ("user", False, 403, 0),
+])
+def test_rescan_button(
+    db: Session, monkeypatch: pytest.MonkeyPatch, role: str, scanning: bool, status: int, started: int
+) -> None:
+    calls: list[int] = []
+    monkeypatch.setattr(system, "rescan", lambda: calls.append(1))
+    monkeypatch.setattr(system, "is_scanning", lambda: scanning)
+    monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: User(id="u", username="u", role=role))
+    client = TestClient(app)
+    assert client.post("/api/v1/system/index").status_code == status
+    assert client.get("/api/v1/system/index").status_code == status
+    assert len(calls) == started

@@ -63,6 +63,21 @@ def test_old_database_is_upgraded_with_a_backup(tmp_path: Path) -> None:
         assert backup.execute("SELECT count(*) FROM playlisttrack").fetchone() == (3,)
 
 
+@pytest.mark.parametrize("removed, owners", [("", []), ("uuid-1", ["123"]), ("123", ["uuid-1"])])
+def test_only_account_becomes_the_owner(tmp_path: Path, removed: str, owners: list[str]) -> None:
+    """With several accounts, nobody can tell whose server it is."""
+    path = tmp_path / "old.db"
+    with closing(sqlite3.connect(path)) as connection:
+        connection.executescript(_OLD_SCHEMA)
+        connection.execute("DELETE FROM user WHERE id = ?", (removed,))
+        connection.commit()
+    engine = _engine(path)
+    init_db(engine)
+    with Session(engine) as session:
+        assert [user.id for user in session.exec(select(User)).all() if user.is_owner] == owners
+    engine.dispose()
+
+
 def test_failed_upgrade_changes_nothing(tmp_path: Path) -> None:
     path = tmp_path / "old.db"
     with closing(sqlite3.connect(path)) as connection:

@@ -191,14 +191,18 @@ If it comes back:
 
 ### Setting up the admin role
 
-Add the email of your Google account to `.env` on the server:
+Whoever creates the first account owns the server and is an admin. On a server from before version 2.15.1, this applies if it
+has only one account. Admins can read the music folder again with **Rescan music** in the sidebar. The settings below make
+more people admins.
+
+Add the email of their Google account to `.env` on the server:
 
 ```
 ADMIN_EMAILS=your@email.com
 ```
 
 This works only for accounts opened with a Google login, because the email of a password account is not verified. If
-your server has no Google login, register an account, look up its `id` with `GET /api/v1/auth/me`, and list it instead:
+your server has no Google login, look up the `id` of the account with `GET /api/v1/auth/me`, and list it instead:
 
 ```
 ADMIN_USER_IDS=the-account-id

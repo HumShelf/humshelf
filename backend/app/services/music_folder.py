@@ -5,11 +5,10 @@ import threading
 from pathlib import Path
 from typing import Callable, Optional
 
-from sqlmodel import Session, col, func, select
+from sqlmodel import Session
 
 from app import indexer
 from app.config import settings
-from app.models import SourceType, Track
 from app.standalone import preferences
 from app.utils.logger import setup_logger
 
@@ -38,7 +37,6 @@ def is_fixed() -> bool:
 def describe(session: Session) -> dict:
     """Return the current folder and what the user can do with it."""
     own = indexer.own_library()
-    songs = select(func.count()).where(Track.source_type == SourceType.local, col(Track.local_path).is_not(None))
     return {
         "path": settings.MUSIC_PATH,
         "own_path": str(own),
@@ -48,7 +46,7 @@ def describe(session: Session) -> dict:
         "fixed": is_fixed(),
         "can_browse": _picker is not None,
         "scanning": indexer.is_scanning(),
-        "songs": session.exec(songs).one(),
+        "songs": indexer.count_songs(session),
     }
 
 

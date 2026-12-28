@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.config import Settings, settings
+from app.db import ensure_admin_roles
 from app.main import app
 from app.services import yt_resolver
 
@@ -46,7 +47,18 @@ def test_first_account_is_created_in_the_browser(monkeypatch: pytest.MonkeyPatch
     assert client.post(f"{_API}/auth/token", data=body).status_code == 200
     assert client.post(f"{_API}/auth/register", json={**body, "username": "you"}).status_code == 403
     monkeypatch.setattr(settings, "REGISTRATION_ENABLED", True)
-    assert client.post(f"{_API}/auth/register", json={**body, "username": "you"}).status_code == 200
+    second = client.post(f"{_API}/auth/register", json={**body, "username": "you"})
+    assert (created.json()["role"], second.status_code, second.json()["role"]) == ("admin", 200, "user")
+
+
+def test_owner_stays_admin_after_a_restart(db: Session) -> None:
+    body = {"username": "me", "password": "password-1"}
+    client = TestClient(app)
+    client.post(f"{_API}/auth/register", json=body)
+    ensure_admin_roles()
+    token = client.post(f"{_API}/auth/token", data=body).json()["access_token"]
+    scan = client.get(f"{_API}/system/index", headers={"Authorization": f"Bearer {token}"})
+    assert (scan.status_code, scan.json()) == (200, {"scanning": False, "songs": 0})
 
 
 def test_desktop_needs_no_account(db: Session, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -9,7 +9,7 @@ from typing import Callable, Optional
 import mutagen
 from mutagen.id3 import ID3
 from mutagen.mp3 import MP3
-from sqlmodel import Session, col, or_, select
+from sqlmodel import Session, col, func, or_, select
 
 from app.config import settings
 from app.db import engine
@@ -367,9 +367,38 @@ def scan_library(library_path: str, keep_going: Callable[[], bool] = lambda: Tru
     _logger.info("Library scan complete")
 
 
-def run_indexer() -> None:
+def count_songs(session: Session) -> int:
+    """Return the number of songs whose file is available."""
+    songs = select(func.count()).where(Track.source_type == SourceType.local, col(Track.local_path).is_not(None))
+    return session.exec(songs).one()
+
+
+def _forget_deleted_songs(folder: Path) -> None:
+    """Mark tracks whose file is gone, before a scan finds the files that were only moved."""
+    # An empty folder is most likely a drive that is not connected.
+    if not folder.is_dir() or not any(folder.iterdir()):
+        return
+    with Session(engine) as session:
+        count = forget_missing_files(folder, session)
+    if count:
+        _logger.info("Files deleted from the library: %d", count)
+
+
+def rescan() -> None:
+    """
+    Read the music folder again: find new, moved and deleted files.
+
+    The watcher does this by itself, but network drives and Docker on Windows or macOS do not report changes.
+    """
+    run_indexer(forget_deleted=True)
+
+
+def run_indexer(forget_deleted: bool = False) -> None:
     """
     Read the music folder. In the desktop app, tracks of folders that were used before are hidden first.
+
+    Args:
+        forget_deleted: Also mark songs whose file is gone. At startup, ``repair_stale_tracks`` does that.
     """
     with _scan_lock:
         folder = settings.MUSIC_PATH
@@ -378,4 +407,6 @@ def run_indexer() -> None:
                 hidden = hide_other_folders(session)
             if hidden:
                 _logger.info("Tracks in other folders hidden: %d", hidden)
+        if forget_deleted:
+            _forget_deleted_songs(Path(folder))
         scan_library(folder, lambda: settings.MUSIC_PATH == folder)

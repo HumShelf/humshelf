@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.15.0");
+console.log("HumShelf v2.15.1");
 
 const state = {
     user: null,
@@ -177,6 +177,40 @@ const logout = async () => {
     window.location.reload();
 };
 
+/** Reading the music folder again, for admins. New files are usually found without it. */
+const LIBRARY_SCAN = {
+    start: async (button) => {
+        button.disabled = true;
+        try {
+            const res = await API.startRescan();
+            if (!res.ok) {
+                UI.showToast(await errorMessage(res, 'The music folder could not be read'));
+                return;
+            }
+            UI.showToast('Reading your music...');
+            await LIBRARY_SCAN.wait();
+        } catch (err) {
+            UI.showToast('Connection error. Try again.');
+        } finally {
+            button.disabled = false;
+        }
+    },
+
+    /** Show the songs once the folder is read. A large folder can take minutes. */
+    wait: async () => {
+        let scan;
+        do {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            const res = await API.getScan().catch(() => null);
+            if (!res?.ok) return;
+            scan = await res.json();
+        } while (scan.scanning);
+        UI.showToast(scan.songs === 1 ? '1 song in your library' : `${scan.songs} songs in your library`);
+        // Do not replace a search or a playlist that was opened in the meantime.
+        if (state.currentView === 'home') await loadHome();
+    },
+};
+
 // --- Music folder (desktop edition) ---
 /** Switch for YouTube in the music folder window (desktop edition). */
 const YOUTUBE = {
@@ -272,21 +306,7 @@ const MUSIC_FOLDER = {
         }
         document.getElementById('music-folder-modal').style.display = 'none';
         UI.showToast('Reading your music...');
-        await MUSIC_FOLDER.waitForScan();
-    },
-
-    /** Show the songs once the folder is read. A large folder can take minutes. */
-    waitForScan: async () => {
-        let folder;
-        do {
-            await new Promise((resolve) => setTimeout(resolve, 1500));
-            const res = await API.getMusicFolder().catch(() => null);
-            if (!res?.ok) return;
-            folder = await res.json();
-        } while (folder.scanning);
-        UI.showToast(folder.songs === 1 ? '1 song in your library' : `${folder.songs} songs in your library`);
-        // Do not replace a search or a playlist that was opened in the meantime.
-        if (state.currentView === 'home') await loadHome();
+        await LIBRARY_SCAN.wait();
     },
 };
 
@@ -366,6 +386,7 @@ const initApp = async () => {
 
     // The desktop edition logs in by itself, so logging out makes no sense there.
     document.getElementById('btn-logout').hidden = !state.user || CONFIG.authMode === 'local';
+    document.getElementById('btn-rescan').hidden = state.user?.role !== 'admin';
     document.getElementById('music-folder-form').addEventListener('submit', (event) => {
         event.preventDefault();
         MUSIC_FOLDER.save(MUSIC_FOLDER.el('path').value);

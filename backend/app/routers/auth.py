@@ -40,6 +40,7 @@ from app.services.accounts import (
     LOCAL_USER_ID,
     check_password_registration,
     find_user_by_email,
+    setup_required,
     sync_role,
     user_for_google_login,
 )
@@ -121,8 +122,10 @@ def register(
         username=body.username,
         email=email,
         hashed_password=get_password_hash(body.password),
+        is_owner=setup_required(session),
     )
     session.add(user)
+    sync_role(session, user)
     session.commit()
     session.refresh(user)
     return user

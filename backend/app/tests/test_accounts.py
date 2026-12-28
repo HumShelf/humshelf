@@ -48,6 +48,13 @@ def _client(session: Session, monkeypatch: pytest.MonkeyPatch) -> Generator[Test
     app.dependency_overrides.clear()
 
 
+@pytest.fixture(name="owned")
+def _owned(session: Session) -> None:
+    """The server already has an owner, so the next account is not the first one."""
+    session.add(User(id="first", username="first", email="first@example.com", is_owner=True))
+    session.commit()
+
+
 def _idinfo(sub: str, email: Optional[str], verified: object = True) -> dict:
     return {"sub": sub, "email": email, "email_verified": verified}
 
@@ -74,6 +81,7 @@ def _me(client: TestClient, access_token: str) -> Any:
     return client.get(f"{_API}/me", headers={"Authorization": f"Bearer {access_token}"})
 
 
+@pytest.mark.usefixtures("owned")
 @pytest.mark.parametrize("email", [_ADMIN_EMAIL, "Boss@Example.com"])
 def test_registering_admin_email_gives_no_admin_rights(client: TestClient, email: str) -> None:
     """Neither registering, logging in nor refreshing makes a password account an admin."""
@@ -83,17 +91,19 @@ def test_registering_admin_email_gives_no_admin_rights(client: TestClient, email
     assert _me(client, tokens["access_token"]).json()["role"] == "user"
 
 
+@pytest.mark.usefixtures("owned")
 def test_google_login_with_admin_email_is_admin(client: TestClient) -> None:
     assert _google(client, "1001", _ADMIN_EMAIL)["user"]["role"] == "admin"
 
 
+@pytest.mark.usefixtures("owned")
 def test_admin_user_ids_grants_admin_to_password_account(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Servers without Google login name their admins by account id."""
-    user_id = _register(client, "owner", "owner@example.com")["id"]
+    user_id = _register(client, "helper", "helper@example.com")["id"]
     monkeypatch.setattr(settings, "ADMIN_USER_IDS", f" {user_id} ,other")
-    assert _me(client, _login(client, "owner").json()["access_token"]).json()["role"] == "admin"
+    assert _me(client, _login(client, "helper").json()["access_token"]).json()["role"] == "admin"
 
 
 def test_startup_removes_admin_from_password_account(session: Session) -> None:
@@ -103,6 +113,11 @@ def test_startup_removes_admin_from_password_account(session: Session) -> None:
     session.commit()
     sync_all_roles(session)
     assert {u.id: u.role for u in session.exec(select(User)).all()} == {"p": "user", "g": "admin"}
+
+
+def test_first_google_account_owns_the_server(session: Session) -> None:
+    roles = [user_for_google_login(session, _idinfo(f"{n}", f"p{n}@example.com")).role for n in range(2)]
+    assert roles == ["admin", "user"]
 
 
 def test_local_user_is_admin_only_in_standalone(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -147,6 +162,7 @@ def test_google_users_with_same_name_get_unique_usernames(client: TestClient) ->
     assert names == ["sam", "sam2", "sam3"]
 
 
+@pytest.mark.usefixtures("owned")
 def test_google_account_follows_email_change(session: Session) -> None:
     first = user_for_google_login(session, _idinfo("4004", _ADMIN_EMAIL))
     assert first.role == "admin"

@@ -16,6 +16,17 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
+## 2.15.1 - 2026-12-28
+
+### Added
+- **Rescan music** in the sidebar finds new, moved and deleted files. New songs usually appear by themselves, but network
+  drives and Docker on Windows or macOS do not report them.
+
+### Changed
+- Server: whoever creates the first account is an admin, without any setting. On existing servers, this applies if there is only
+  one account. Before the update changes the database, the server saves a copy of it.
+- Server: update with `docker compose pull` instead of building HumShelf yourself, see the [README](README.md).
+
 ## 2.15.0 - 2026-12-28
 
 ### Added

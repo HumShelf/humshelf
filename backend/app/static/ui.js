@@ -50,6 +50,7 @@ const ACTIONS = {
     'remove-from-queue': (el) => removeFromQueue(Number(el.dataset.index)),
     'show-modal': (el) => { document.getElementById(el.dataset.modal).style.display = 'flex'; },
     'logout': () => logout(),
+    'rescan-music': (el) => LIBRARY_SCAN.start(el),
     'open-music-folder': () => MUSIC_FOLDER.open(),
     'browse-music-folder': () => MUSIC_FOLDER.browse(),
     'use-own-folder': () => MUSIC_FOLDER.save(null),

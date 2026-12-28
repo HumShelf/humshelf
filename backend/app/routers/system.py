@@ -5,7 +5,7 @@ from app.client_address import is_local_request
 from app.config import settings
 from app.db import get_session
 from app.dependencies import get_admin_user
-from app.indexer import run_indexer
+from app.indexer import count_songs, is_scanning, rescan
 from app.models import User
 from app.schemas import MusicFolderBody, YoutubeBody
 from app.services import music_folder, youtube_switch
@@ -82,11 +82,22 @@ def trigger_index(
     _: User = Depends(get_admin_user),
 ) -> dict:
     """
-    Manually trigger a full library index scan.
+    Read the music folder again in the background, unless that is already running.
     """
+    if is_scanning():
+        return {"message": "Indexing is already running"}
     _logger.info("Manual index triggered")
-    background_tasks.add_task(run_indexer)
+    background_tasks.add_task(rescan)
     return {"message": "Indexing started in background"}
+
+
+@router.get("/index")
+def get_index(_: User = Depends(get_admin_user), session: Session = Depends(get_session)) -> dict:
+    """
+    Tell whether the music folder is being read, and how many songs it has.
+    """
+    return {"scanning": is_scanning(), "songs": count_songs(session)}
+
 
 @router.post("/repair-stale-tracks")
 def post_repair_stale_tracks(_: User = Depends(get_admin_user)) -> dict:

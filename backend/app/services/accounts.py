@@ -24,7 +24,8 @@ def role_for_user(user: User) -> str:
 
     ``ADMIN_EMAILS`` counts only for accounts without a password. Those were opened by a Google
     login, so the email is verified; anyone can register a password account with any email.
-    Password accounts become admin by their id, through ``ADMIN_USER_IDS``.
+    Password accounts become admin by their id, through ``ADMIN_USER_IDS``. The owner of a server,
+    who created its first account, is always an admin.
 
     Args:
         user: The account to check.
@@ -34,7 +35,7 @@ def role_for_user(user: User) -> str:
     """
     if user.id == LOCAL_USER_ID and settings.is_standalone():
         return "admin"
-    if user.id in settings.admin_user_id_set():
+    if user.is_owner or user.id in settings.admin_user_id_set():
         return "admin"
     if user.hashed_password is None and user.email.lower() in settings.admin_email_set():
         return "admin"
@@ -144,7 +145,8 @@ def _new_google_user(session: Session, google_id: str, email: str) -> User:
         _logger.warning("Google login refused: not allowed to register, sub=%s", google_id)
         raise HTTPException(status_code=403, detail=_CLOSED)
     _logger.info("Creating new Google user: %s", google_id)
-    return User(id=google_id, username=_free_username(session, email.split("@")[0]), email=email)
+    username = _free_username(session, email.split("@")[0])
+    return User(id=google_id, username=username, email=email, is_owner=setup_required(session))
 
 
 def _follow_email_change(session: Session, user: User, email: str) -> None:

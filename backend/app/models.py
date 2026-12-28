@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import List, Optional
 
-from sqlalchemy import event
+from sqlalchemy import event, false
 from sqlmodel import Column, Field, Integer, Relationship, SQLModel
 
 from app.utils.search_text import build_search_text
@@ -37,6 +37,8 @@ class User(SQLModel, table=True):
     # Google account id; the email of a Google account can change, this cannot.
     google_sub: Optional[str] = Field(default=None, unique=True, index=True)
     role: str = Field(default="user")
+    # The first account of a server. Its owner is an admin without any setting.
+    is_owner: bool = Field(default=False, sa_column_kwargs={"server_default": false()})
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc)
     )

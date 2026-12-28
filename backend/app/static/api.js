@@ -177,6 +177,11 @@ const API = {
     // Standalone Edition: auto-login the local single-user account (loopback-only on the backend).
     localLogin: () => fetch(`${CONFIG.apiBase}/auth/local`, { method: 'POST' }),
 
+    // Admins only: read the music folder again, and see whether that is still running.
+    startRescan: () => apiFetch('/system/index', { method: 'POST' }),
+
+    getScan: () => apiFetch('/system/index'),
+
     // Desktop edition only: where the user's music is.
     getMusicFolder: () => apiFetch('/system/music-folder'),
 

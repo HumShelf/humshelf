@@ -63,8 +63,8 @@ bash run-standalone.sh
 
 **Choose your music folder**
 
-HumShelf asks for it at the first start. You can change it later under **Music sources** in the sidebar. Tracks that you save
-from YouTube go to the same folder.
+HumShelf asks for it at the first start. You can change it later under **Music sources** at the bottom of the sidebar,
+where you can also turn on YouTube. Tracks that you save from YouTube go to the same folder.
 
 **Listen on your phone**
 
@@ -93,7 +93,16 @@ For several users, or a computer that is always on, such as a Raspberry Pi 5.
 All other settings are optional and described in [.env.example](.env.example). If your user id (`id -u`) is not 1000, set
 `PUID` and `PGID`, so that HumShelf can save songs in your folder.
 
-To update, run `git pull` and `docker compose up -d --build`.
+Songs that you add later appear by themselves. If they do not, for example on a network drive, click **Rescan music** in the
+sidebar.
+
+To update, download the new version and start it:
+
+```bash
+git pull
+docker compose pull
+docker compose up -d
+```
 
 Do not open port 8000 to the internet. Use a [reverse proxy or tunnel with HTTPS](docs/docker.md#reverse-proxy) instead. More about
 [Docker and backups](docs/docker.md), [Google login](docs/local-setup.md) and [YouTube cookies](docs/cookies-configuration.md).

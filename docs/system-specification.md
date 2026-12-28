@@ -94,7 +94,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 - **Lockout:** After `LOGIN_MAX_FAILURES` wrong passwords or PINs, logins to that account (or pairing) return 429 with `Retry-After`, whatever the client address.
 - **Client addresses:** Rate limits use the address of the connection. Proxy headers count only if the connection comes from `TRUSTED_PROXIES`.
 - **Google accounts** are recognized by their Google id (`google_sub`), so they survive a change of email address.
-- **Admin role:** Google accounts whose email is listed in `ADMIN_EMAILS`, and any account whose id is listed in `ADMIN_USER_IDS`, get `role = 'admin'`. The role is re-checked at login and at startup. The email of a password account is not verified, so it never gives admin rights.
+- **Admin role:** Google accounts whose email is listed in `ADMIN_EMAILS`, and any account whose id is listed in `ADMIN_USER_IDS`, get `role = 'admin'`. So does the owner of the server (`is_owner`), who created its first account. The role is re-checked at login and at startup. The email of a password account is not verified, so it never gives admin rights by itself.
 - **Google login and existing password accounts:** If a password account already uses the email, the Google user takes it over. The password is removed and earlier access and refresh tokens stop working.
 
 ### Authentication endpoints
@@ -170,7 +170,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 
 | Endpoint | Method | Auth | Description |
 | :------- | :----- | :--- | :---------- |
-| `/api/v1/system/index` | POST | Admin | Trigger background library re-index. |
+| `/api/v1/system/index` | GET, POST | Admin | See whether the music folder is being read and how many songs it has, or read it again in the background. |
 | `/api/v1/system/repair-stale-tracks` | POST | Admin | Remove phantom cached entries; fix tracks indexed from temp/cache dirs. |
 | `/api/v1/system/storage` | GET | Admin | Disk usage of the music folder. |
 | `/api/v1/system/music-folder` | GET, PUT | Desktop | Read or choose the music folder. Standalone profile and loopback only. |
@@ -187,7 +187,8 @@ Full request/response shapes and auth requirements are defined in the FastAPI ro
 
 - `id` (string UUID, PK), `username` (unique), `email` (unique)
 - `hashed_password` (optional; null for OAuth-only accounts)
-- `role`: `'user'` or `'admin'` (set automatically from `ADMIN_EMAILS` and `ADMIN_USER_IDS`)
+- `role`: `'user'` or `'admin'` (set automatically from `is_owner`, `ADMIN_EMAILS` and `ADMIN_USER_IDS`)
+- `is_owner`: true for the account that was the first one on its server
 - `google_sub`: Google's id of the account (unique; null for password accounts)
 - `created_at`
 
