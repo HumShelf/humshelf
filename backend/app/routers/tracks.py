@@ -19,7 +19,7 @@ from sqlmodel import Session, col, func, or_, select
 from app.auth_utils import sign_stream_url, verify_stream_params
 from app.config import settings
 from app.db import engine, get_session
-from app.dependencies import get_current_user, get_optional_user
+from app.dependencies import get_current_user
 from app.limiter_ext import limiter
 from app.models import PlayHistory, SourceType, Track, User, UserActivity
 from app.public_api import api_v1_base_url
@@ -272,7 +272,7 @@ def search(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     session: Session = Depends(get_session),
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: User = Depends(get_current_user),
 ) -> List[dict]:
     """
     Search for tracks across local library and YouTube Music.
@@ -288,8 +288,7 @@ def search(
 
     final_results = _search_tracks_core(session, q, offset, limit, start_time)
 
-    if current_user:
-        apply_is_liked_flags(session, current_user, final_results)
+    apply_is_liked_flags(session, current_user, final_results)
 
     response.headers["X-Has-More"] = "true" if len(final_results) >= limit else "false"
 
@@ -307,7 +306,7 @@ def get_popular_tracks(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     session: Session = Depends(get_session),
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: User = Depends(get_current_user),
 ) -> List[dict]:
     """
     Fetch popular tracks from the local library based on global play counts.
@@ -329,14 +328,11 @@ def get_popular_tracks(
 
     final_results = []
 
-    # Get user likes if logged in
-    likes = set()
-    if current_user:
-        likes_stmt = select(UserActivity.track_id).where(
-            UserActivity.user_id == current_user.id,
-            UserActivity.is_liked,
-        )
-        likes = set(session.exec(likes_stmt).all())
+    likes_stmt = select(UserActivity.track_id).where(
+        UserActivity.user_id == current_user.id,
+        UserActivity.is_liked,
+    )
+    likes = set(session.exec(likes_stmt).all())
 
     for track, total_plays in results:
         final_results.append(
@@ -393,7 +389,7 @@ def get_recent_tracks(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     session: Session = Depends(get_session),
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: User = Depends(get_current_user),
 ) -> List[dict]:
     """
     Fetch recently added or modified tracks.
@@ -404,13 +400,11 @@ def get_recent_tracks(
     results = session.exec(statement).all()
 
     final_results = []
-    likes = set()
-    if current_user:
-        likes_stmt = select(UserActivity.track_id).where(
-            UserActivity.user_id == current_user.id,
-            UserActivity.is_liked,
-        )
-        likes = set(session.exec(likes_stmt).all())
+    likes_stmt = select(UserActivity.track_id).where(
+        UserActivity.user_id == current_user.id,
+        UserActivity.is_liked,
+    )
+    likes = set(session.exec(likes_stmt).all())
 
     for track in results:
         final_results.append(public_track(track, is_liked=track.id in likes))
@@ -430,15 +424,11 @@ def track_played(
     track_id: str,
     background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: User = Depends(get_current_user),
 ) -> dict:
     """
     Record a play event for a track and increment play count.
     """
-    if not current_user:
-        _logger.debug("Guest play event for track %s (not recorded)", track_id)
-        return {"status": "ignored"}
-
     _logger.info("User %s played track %s", current_user.id, track_id)
     track = ensure_track_exists(session, track_id)
 
@@ -752,19 +742,18 @@ def get_track(
     track_id: str,
     background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: User = Depends(get_current_user),
 ) -> dict:
     """
     Fetch metadata for a single track by ID (internal or remote).
 
-    For logged-in users, an unknown YouTube video id is indexed first, so shared links
-    work for tracks nobody has played on this server yet.
+    An unknown YouTube video id is indexed first, so shared links work for tracks nobody has played on this server yet.
     """
     statement = select(Track).where(
         or_(Track.id == track_id, Track.remote_id == track_id)
     )
     track = session.exec(statement).first()
-    if not track and current_user:
+    if not track:
         track = ensure_track_exists(session, track_id)
 
     if not track:
@@ -774,15 +763,14 @@ def get_track(
         background_tasks.add_task(backfill_thumbnails, [track.remote_id])
 
     result = public_track(track)
-    if current_user:
-        apply_is_liked_flags(session, current_user, [result])
+    apply_is_liked_flags(session, current_user, [result])
     return result
 
 
 @router.get("/{track_id}/cover")
 def get_cover(track_id: str, session: Session = Depends(get_session)) -> FileResponse:
     """
-    Get the cover of a track from the library. Like the metadata, it needs no login: image tags cannot send one.
+    Get the cover of a track from the library. It needs no login, because image tags cannot send one.
     """
     track = session.get(Track, track_id)
     path = covers.servable_file(track) if track else None
@@ -793,7 +781,7 @@ def get_cover(track_id: str, session: Session = Depends(get_session)) -> FileRes
     return FileResponse(path, media_type="image/jpeg", headers=headers)
 
 
-@router.get("/{track_id}/related", dependencies=[Depends(get_optional_user)])
+@router.get("/{track_id}/related", dependencies=[Depends(get_current_user)])
 @limiter.limit("30/minute")
 def get_related(
     request: Request,

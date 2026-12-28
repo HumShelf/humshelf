@@ -123,18 +123,18 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 
 | Endpoint | Method | Auth | Description |
 | :------- | :----- | :--- | :---------- |
-| `/api/v1/tracks/search` | GET | Optional | Unified search (`q`, `offset`, `limit`). 90/min. |
-| `/api/v1/tracks/popular` | GET | Optional | Play-count–ranked tracks. |
-| `/api/v1/tracks/recent` | GET | Optional | Recently added (`offset`, `limit`). |
+| `/api/v1/tracks/search` | GET | JWT | Unified search (`q`, `offset`, `limit`). 90/min. |
+| `/api/v1/tracks/popular` | GET | JWT | Play-count–ranked tracks. |
+| `/api/v1/tracks/recent` | GET | JWT | Recently added (`offset`, `limit`). |
 | `/api/v1/tracks/liked` | GET | JWT | Current user's liked tracks, with `is_liked`. |
 | `/api/v1/tracks/stream/grant` | POST | JWT | Returns signed `stream_url` for `track_id`. 120/min. |
 | `/api/v1/tracks/stream/{track_id}` | GET | Signed | Audio bytes; requires valid `exp`, `sig`, `uid` from grant. 200/min. |
 | `/api/v1/tracks/ai-shuffle` | POST | JWT | LLM-suggested tracks based on context `track_ids`, with `is_liked`. 10/min. |
-| `/api/v1/tracks/{track_id}` | GET | Optional | Single track metadata by internal or YouTube ID. With a JWT, includes `is_liked` and indexes an unknown YouTube video first. |
+| `/api/v1/tracks/{track_id}` | GET | JWT | Single track metadata by internal or YouTube ID. Includes `is_liked` and indexes an unknown YouTube video first. |
 | `/api/v1/tracks/{track_id}/like` | POST | JWT | Set like state (`is_liked` query param). Returns `is_liked`, `track_id` and `remote_id`. |
-| `/api/v1/tracks/{track_id}/play` | POST | Optional | Record play; increments count; may promote to cache on 3rd play. |
+| `/api/v1/tracks/{track_id}/play` | POST | JWT | Record play; increments count; may promote to cache on 3rd play. |
 | `/api/v1/tracks/{track_id}/cover` | GET | — | Cover of a library track as a small JPEG. The `thumbnail` field of a track links to it. |
-| `/api/v1/tracks/{track_id}/related` | GET | — | Related tracks from YouTube Music (radio/autoplay). 30/min. |
+| `/api/v1/tracks/{track_id}/related` | GET | JWT | Related tracks from YouTube Music (radio/autoplay). 30/min. |
 | `/api/v1/tracks/{track_id}/prefetch` | POST | JWT | Warm temp cache for next-track. 120/min. |
 | `/api/v1/tracks/{track_id}/save-to-library` | POST | JWT | Save to the library. Returns `saved`, or `queued` if the track has to be downloaded first. 30/min. |
 

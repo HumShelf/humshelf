@@ -9,7 +9,7 @@ from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.db import get_session
-from app.dependencies import get_current_user, get_optional_user
+from app.dependencies import get_current_user
 from app.main import app
 from app.models import Playlist, PlaylistTrack, SourceType, Track, User
 from app.routers import tracks as tracks_router
@@ -45,7 +45,6 @@ def client_fixture(session: Session) -> Iterator[TestClient]:
     """API client logged in as the test user (lifespan not started)."""
     app.dependency_overrides[get_session] = lambda: session
     app.dependency_overrides[get_current_user] = lambda: session.get(User, "u1")
-    app.dependency_overrides[get_optional_user] = lambda: session.get(User, "u1")
     yield TestClient(app)
     app.dependency_overrides.clear()
 
@@ -99,10 +98,10 @@ def test_get_track_indexes_unknown_video_only_when_logged_in(
 
     monkeypatch.setattr(track_service.ytmusic, "client", lambda: SimpleNamespace(get_song=get_song))
 
-    app.dependency_overrides[get_optional_user] = lambda: None
-    assert client.get("/api/v1/tracks/newvideo123").status_code == 404
+    login = app.dependency_overrides.pop(get_current_user)
+    assert client.get("/api/v1/tracks/newvideo123").status_code == 401
 
-    app.dependency_overrides[get_optional_user] = app.dependency_overrides[get_current_user]
+    app.dependency_overrides[get_current_user] = login
     response = client.get("/api/v1/tracks/newvideo123")
     assert response.status_code == 200
     assert response.json()["title"] == "New"

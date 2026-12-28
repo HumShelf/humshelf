@@ -34,7 +34,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlmodel import Session, SQLModel, delete  # noqa: E402
 
 from app.db import engine, init_db  # noqa: E402
-from app.dependencies import get_current_user, get_optional_user  # noqa: E402
+from app.dependencies import get_current_user  # noqa: E402
 from app.limiter_ext import limiter  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
@@ -74,6 +74,5 @@ def user_client(db: Session) -> Iterator[TestClient]:
     db.add(User(id="u1", username="u1", email="u1@example.com"))
     db.commit()
     app.dependency_overrides[get_current_user] = lambda: User(id="u1", username="u1", email="u1@example.com")
-    app.dependency_overrides[get_optional_user] = app.dependency_overrides[get_current_user]
     yield TestClient(app)
     app.dependency_overrides.clear()

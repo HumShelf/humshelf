@@ -28,8 +28,8 @@ this repository, which starts at version 2.10.0.
 - Without a key for hum to search, the microphone button opens the field for it, or says that it is not set up.
 
 ### Security
-- Desktop app: while phones may connect, the song list, search and play counts were readable in the network without the PIN. Now
-  they need it. This only concerned computers started with `run-remote.bat` or `HUMSHELF_REMOTE`.
+- The song list and search need a login. Before, everybody who could open the address of a server saw them, though nobody could
+  play a song without a login. In the desktop app, this concerned computers started with `run-remote.bat` or `HUMSHELF_REMOTE`.
 
 ## 2.16.0 - 2026-12-28
 

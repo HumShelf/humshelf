@@ -25,6 +25,7 @@ const SHARED_TRACK_KEY = 'shared_track_id';
 
 // --- Core Logic ---
 const performSearch = async (query, append = false) => {
+    if (!state.user) return [];
     // Cancel any ongoing search request
     if (state.searchAbortController) {
         state.searchAbortController.abort();
@@ -58,6 +59,8 @@ const performSearch = async (query, append = false) => {
             res = await API.search(query, state.searchMeta.offset, state.searchMeta.limit, { signal });
         }
 
+        // The login has ended while the page was open.
+        if (res.status === 401) document.getElementById('auth-modal').style.display = 'flex';
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
         const tracks = await res.json();
 
@@ -391,10 +394,9 @@ const initApp = async () => {
         }
     }
 
-    // The desktop edition shows nothing to a phone without the PIN. Servers show their songs to visitors.
-    if (state.user || CONFIG.authMode !== 'local') {
-        await loadHome().catch((e) => console.error('[App] Failed to load home tracks:', e));
-    }
+    // Without a login there is nothing to see.
+    if (state.user) await loadHome().catch((e) => console.error('[App] Failed to load home tracks:', e));
+    else document.getElementById('auth-modal').style.display = 'flex';
 
     // Google is only contacted if its login is configured.
     if (!state.user && CONFIG.googleClientId) initGoogleLogin();

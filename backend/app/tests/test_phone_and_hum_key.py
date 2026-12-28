@@ -116,11 +116,18 @@ def test_launcher_setting_cannot_be_changed(desktop: TestClient, monkeypatch: py
 
 
 @pytest.mark.usefixtures("data")
-def test_song_list_needs_the_pin(monkeypatch: pytest.MonkeyPatch) -> None:
-    phone = TestClient(app, client=("192.168.1.5", 50000))
+@pytest.mark.parametrize("profile", ["server", "standalone"])
+def test_song_list_needs_a_login(monkeypatch: pytest.MonkeyPatch, profile: str) -> None:
+    monkeypatch.setattr(settings, "APP_PROFILE", profile)
+    visitor = TestClient(app, client=("192.168.1.5", 50000))
     lists = ("search?q=a", "popular", "recent", "abcdefghijk", "abcdefghijk/related")
-    assert [phone.get(f"{_API}/tracks/{path}").status_code for path in lists] == [401] * 5
-    assert phone.post(f"{_API}/tracks/abcdefghijk/play").status_code == 401
+    assert [visitor.get(f"{_API}/tracks/{path}").status_code for path in lists] == [401] * 5
+    assert visitor.post(f"{_API}/tracks/abcdefghijk/play").status_code == 401
+
+
+@pytest.mark.usefixtures("data")
+def test_phone_sees_the_songs_with_the_pin(monkeypatch: pytest.MonkeyPatch) -> None:
+    phone = TestClient(app, client=("192.168.1.5", 50000))
     monkeypatch.setattr(settings, "LOCAL_PAIRING_PIN", "246813")
     token = phone.post(f"{_API}/auth/pair", json={"pin": "246813"}).json()["access_token"]
     assert phone.get(f"{_API}/tracks/popular", headers={"Authorization": f"Bearer {token}"}).status_code == 200
