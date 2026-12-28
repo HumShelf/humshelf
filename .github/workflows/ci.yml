@@ -34,7 +34,9 @@ jobs:
       - run: ruff check .
       - run: python -m pytest -q
       - name: Known vulnerabilities
-        run: pip-audit -r requirements.txt
+        # CVE-2026-137940: only affects ImageMath in Pillow, which HumShelf does not use. No fixed version as of
+        # 2026-12-28. Remove the exception when Pillow > 13.0.0 is out.
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
   image:
     runs-on: ubuntu-latest
