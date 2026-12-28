@@ -220,6 +220,8 @@ backend/
   pytest.ini             # pythonpath=., asyncio_mode=auto, testpaths=app/tests
   requirements.txt
   requirements-dev.txt   # test and lint tools
+  requirements-build.txt # Windows build (PyInstaller)
+  packaging/             # license list and test of the Windows installer
   ruff.toml              # lint rules
   app/
     main.py              # FastAPI app + lifespan + middleware wiring
@@ -303,6 +305,8 @@ Rules:
   bind-mounted, so most Python changes take effect on `docker compose restart backend`.
 - **Logs** (Pi): `docker compose logs --since 10m backend` or the rotating file at
   `<MUSIC_HOST_ROOT>/db/app.log`.
+- **Windows installer**: `./build-installer.ps1`, then `./backend/packaging/test-installer.ps1`. A tag `vX.Y.Z` makes GitHub
+  build both and create a draft release (`.github/workflows/installer.yml`).
 - External binaries required at runtime: `ffmpeg`, `yt-dlp`, and `deno`/`node` for
   signature solving (the Docker image bundles Deno).
 

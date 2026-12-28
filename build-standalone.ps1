@@ -1,92 +1,106 @@
 <#
 .SYNOPSIS
-  Build the HumShelf Standalone Edition into a self-contained Windows folder.
+  Build the HumShelf desktop app into a self-contained Windows folder.
 
 .DESCRIPTION
-  Produces dist/HumShelf/ - a folder with HumShelf.exe and everything it needs
-  (Python runtime, dependencies, web UI, and ffmpeg). The target PC needs NOTHING
-  preinstalled. Zip the folder to distribute it. See docs/features-v7.md (Phase 4).
+  Produces dist/HumShelf/ - a folder with HumShelf.exe and everything it needs (Python, libraries, web UI,
+  FFmpeg and Deno). The target PC needs nothing preinstalled. See docs/features-v7.md (Phase 4).
+
+  The build uses its own Python environment, so that it contains only what the app needs. FFmpeg and Deno are
+  downloaded once, in fixed versions, and checked against their published SHA-256.
 
 .NOTES
   Run from the repository root:  ./build-standalone.ps1
+  Needs Python 3.13 (the "py" launcher, or pass -Python).
 #>
 [CmdletBinding()]
 param(
-    # Path to a specific ffmpeg.exe to bundle. If omitted, the essentials build is downloaded.
-    [string]$FfmpegPath,
-    # Where to fetch a small ffmpeg from when none is vendored/provided.
-    [string]$FfmpegEssentialsUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+    # Python that creates the build environment.
+    [string]$Python
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"  # The progress bar slows downloads down a lot.
 $repo = $PSScriptRoot
 $backend = Join-Path $repo "backend"
-$py = Join-Path $repo ".venv\Scripts\python.exe"
+$venv = Join-Path $repo "build\venv"
+$py = Join-Path $venv "Scripts\python.exe"
+$vendor = Join-Path $backend "vendor"
 
-Write-Host "== HumShelf Standalone build ==" -ForegroundColor Cyan
+# To update a program: change its version, and take the new SHA-256 from its release page on GitHub.
+$ffmpegUrl = "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip"
+$ffmpegSha = "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
+$denoUrl = "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-pc-windows-msvc.zip"
+$denoSha = "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade"
 
-if (-not (Test-Path $py)) {
-    throw "Virtual environment not found at $py. Create it and install backend/requirements.txt first."
-}
-
-# 1. Ensure PyInstaller and the desktop-only deps (pywebview) are available.
-& $py -c "import PyInstaller" 2>$null
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "[build] Installing PyInstaller..." -ForegroundColor Yellow
-    & $py -m pip install pyinstaller
-}
-& $py -c "import webview" 2>$null
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "[build] Installing desktop dependencies (pywebview)..." -ForegroundColor Yellow
-    & $py -m pip install -r (Join-Path $backend "requirements-standalone.txt")
-}
-
-# 2. Vendor ffmpeg so playback works without a system install.
-#    Priority: explicit -FfmpegPath > already-vendored > download the small essentials build.
-$vendorDir = Join-Path $backend "vendor\ffmpeg\win"
-$vendorFfmpeg = Join-Path $vendorDir "ffmpeg.exe"
-if (Test-Path $vendorFfmpeg) {
-    $mb = [math]::Round((Get-Item $vendorFfmpeg).Length / 1MB, 1)
-    Write-Host "[build] Using vendored ffmpeg ($mb MB) at $vendorFfmpeg" -ForegroundColor Green
-}
-elseif ($FfmpegPath -and (Test-Path $FfmpegPath)) {
-    New-Item -ItemType Directory -Force -Path $vendorDir | Out-Null
-    Copy-Item $FfmpegPath $vendorFfmpeg
-    $mb = [math]::Round((Get-Item $vendorFfmpeg).Length / 1MB, 1)
-    Write-Host "[build] Vendored ffmpeg ($mb MB) from $FfmpegPath" -ForegroundColor Green
-}
-else {
-    Write-Host "[build] Downloading ffmpeg (release-essentials)..." -ForegroundColor Cyan
-    New-Item -ItemType Directory -Force -Path $vendorDir | Out-Null
-    $zip = Join-Path $env:TEMP "ffmpeg-essentials.zip"
-    $tmp = Join-Path $env:TEMP "ffmpeg-ess-extract"
-    try {
-        Invoke-WebRequest -Uri $FfmpegEssentialsUrl -OutFile $zip -UseBasicParsing
-        Expand-Archive -Path $zip -DestinationPath $tmp -Force
-        $src = Get-ChildItem -Path $tmp -Recurse -Filter ffmpeg.exe | Select-Object -First 1
-        Copy-Item $src.FullName $vendorFfmpeg -Force
-        $mb = [math]::Round((Get-Item $vendorFfmpeg).Length / 1MB, 1)
-        Write-Host "[build] Vendored essentials ffmpeg ($mb MB)" -ForegroundColor Green
-    } catch {
-        Write-Host "[build] WARNING: ffmpeg download failed ($_). The app will build but" -ForegroundColor Yellow
-        Write-Host "        playback will fail. Pass -FfmpegPath <ffmpeg.exe> or drop one at" -ForegroundColor Yellow
-        Write-Host "        $vendorFfmpeg, then rebuild." -ForegroundColor Yellow
+function Get-Program([string]$Name, [string]$Url, [string]$Sha256, [string[]]$Files) {
+    <# Download a zip file, check it, and copy the given files out of it to backend\vendor\<Name>. #>
+    $folder = Join-Path $vendor $Name
+    $stamp = Join-Path $folder "sha256.txt"
+    if ((Test-Path $stamp) -and ((Get-Content $stamp -Raw).Trim() -eq $Sha256)) {
+        Write-Host "[build] $Name is up to date"
+        return
     }
+    Write-Host "[build] Downloading $Name..."
+    if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+    $zip = Join-Path $folder "download.zip"
+    $extracted = Join-Path $folder "extracted"
+    Invoke-WebRequest -Uri $Url -OutFile $zip -UseBasicParsing
+    if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $Sha256) {
+        Remove-Item $zip -Force
+        throw "The download of $Name does not match its SHA-256."
+    }
+    Expand-Archive -Path $zip -DestinationPath $extracted
+    foreach ($file in $Files) {
+        $source = Get-ChildItem $extracted -Recurse -File | Where-Object { $_.Name -eq $file } | Select-Object -First 1
+        if (-not $source) { throw "$file is missing in the download of $Name." }
+        Copy-Item $source.FullName $folder
+    }
+    Remove-Item $extracted, $zip -Recurse -Force
+    Set-Content $stamp $Sha256
 }
 
-# 3. Freeze. Run from backend/ so the spec's relative paths resolve.
-Write-Host "[build] Running PyInstaller (this can take several minutes)..." -ForegroundColor Cyan
+function Invoke-Python([string[]]$Arguments) {
+    # Windows PowerShell takes messages on stderr for errors if the output is redirected. The exit code decides.
+    $ErrorActionPreference = "Continue"
+    & $py @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "Failed: python $Arguments" }
+}
+
+Write-Host "== HumShelf desktop build ==" -ForegroundColor Cyan
+
+# 1. Python environment
+if (-not (Test-Path $py)) {
+    if ($Python) { & $Python -m venv $venv } else { & py -3.13 -m venv $venv }
+    if ($LASTEXITCODE -ne 0) { throw "Could not create the Python environment. Python 3.13 is needed." }
+}
+Invoke-Python @("-m", "pip", "install", "--quiet", "--disable-pip-version-check",
+    "-r", (Join-Path $backend "requirements-build.txt"))
+
+# 2. Programs that the app starts
+Get-Program "ffmpeg" $ffmpegUrl $ffmpegSha @("ffmpeg.exe", "LICENSE")
+Get-Program "deno" $denoUrl $denoSha @("deno.exe")
+
+# 3. Icon and licenses
+$icon = Join-Path $repo "build\humshelf.ico"
+Invoke-Python @("-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGBA').save(sys.argv[2])",
+    (Join-Path $repo "icon.png"), $icon)
+Invoke-Python @((Join-Path $backend "packaging\third_party.py"), (Join-Path $repo "build\THIRD-PARTY.txt"),
+    (Join-Path $vendor "ffmpeg\LICENSE"))
+
+# 4. Freeze. Run from backend\ so the relative paths in the spec resolve.
+Write-Host "[build] Running PyInstaller (this takes a few minutes)..."
 Push-Location $backend
 try {
-    & $py -m PyInstaller "desktop.spec" --noconfirm --distpath (Join-Path $repo "dist") --workpath (Join-Path $repo "build\pyinstaller")
-    if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed with exit code $LASTEXITCODE" }
+    Invoke-Python @("-m", "PyInstaller", "desktop.spec", "--noconfirm", "--log-level", "WARN",
+        "--distpath", (Join-Path $repo "dist"), "--workpath", (Join-Path $repo "build\pyinstaller"))
 } finally {
     Pop-Location
 }
 
 $out = Join-Path $repo "dist\HumShelf"
-Write-Host ""
-Write-Host "== Build complete ==" -ForegroundColor Green
-Write-Host "  Folder : $out"
-Write-Host "  Run    : `"$out\HumShelf.exe`""
-Write-Host "  Ship it: zip the HumShelf folder and copy it to any Windows PC."
+Copy-Item (Join-Path $repo "LICENSE") (Join-Path $out "LICENSE.txt")
+Copy-Item (Join-Path $repo "build\THIRD-PARTY.txt") $out
+$mb = [math]::Round((Get-ChildItem $out -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+Write-Host "== Build complete: $out ($mb MB) ==" -ForegroundColor Green

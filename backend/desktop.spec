@@ -21,6 +21,7 @@ hiddenimports: list = []
 # yt_dlp in particular loads its extractors dynamically and must be collected wholesale.
 for _pkg in (
     "yt_dlp",
+    "yt_dlp_ejs",  # scripts that Deno runs for YouTube
     "ytmusicapi",
     "uvicorn",
     "google.genai",
@@ -49,13 +50,12 @@ datas += [("app/static", "app/static")]
 datas += [("app/migrations", "app/migrations")]
 hiddenimports += ["logging.config"]
 
-# Vendored ffmpeg, if present (populated by build-standalone.ps1). Lands at _internal/ffmpeg/.
-_ffmpeg = os.path.join("vendor", "ffmpeg", "win", "ffmpeg.exe")
-if os.path.exists(_ffmpeg):
-    binaries += [(_ffmpeg, "ffmpeg")]
-    print(f"[spec] bundling ffmpeg from {_ffmpeg}")
-else:
-    print(f"[spec] WARNING: {_ffmpeg} not found - the build will have no playback engine")
+# Programs from build-standalone.ps1. They land in _internal/ffmpeg and _internal/deno.
+for _name in ("ffmpeg", "deno"):
+    _program = os.path.join("vendor", _name, f"{_name}.exe")
+    if not os.path.exists(_program):
+        raise SystemExit(f"{_program} is missing. Run build-standalone.ps1 instead of PyInstaller.")
+    binaries += [(_program, _name)]
 
 a = Analysis(
     ["app/desktop.py"],
@@ -82,8 +82,8 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
-    console=True,  # keep the console so the launcher banner + logs are visible
-    # No custom icon: favicon.png isn't an .ico and converting needs Pillow. Add an .ico later.
+    console=False,  # messages go to logs/start.log in the data folder (see app/desktop.py)
+    icon=os.path.join("..", "build", "humshelf.ico"),
 )
 
 coll = COLLECT(

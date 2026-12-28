@@ -16,8 +16,8 @@
 #>
 [CmdletBinding()]
 param(
-    # Build the standalone folder first if it's missing (or pass -Rebuild to force it).
-    [switch]$Rebuild
+    # Package the dist\HumShelf folder as it is, without building it again.
+    [switch]$SkipBuild
 )
 
 $ErrorActionPreference = "Stop"
@@ -48,16 +48,15 @@ if (-not $iscc) {
 }
 Write-Host "[installer] Using ISCC: $iscc"
 
-# 2. Ensure the standalone folder exists (build it if needed).
-if ($Rebuild -or -not (Test-Path (Join-Path $distApp "HumShelf.exe"))) {
+# 2. Build the app.
+if (-not $SkipBuild) {
     Write-Host "[installer] Building the standalone folder first..." -ForegroundColor Cyan
     & (Join-Path $repo "build-standalone.ps1")
-    if ($LASTEXITCODE -ne 0) { throw "Standalone build failed." }
 }
 
 # 3. Compile the installer.
 Write-Host "[installer] Compiling $iss ..." -ForegroundColor Cyan
-& $iscc $iss
+& $iscc /Q $iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
 
 $out = Get-ChildItem (Join-Path $repo "dist\installer") -Filter "HumShelf-Setup-*.exe" -ErrorAction SilentlyContinue |

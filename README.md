@@ -30,20 +30,26 @@ See the [changelog](CHANGELOG.md) for everything that is new.
 
 The simplest way, for one person. You need no Docker, domain or login.
 
-**Windows**
+**Windows 10 and 11**
 
-1. Install [Python](https://www.python.org/downloads/) 3.11 or newer, and tick **Add python.exe to PATH**.
-2. Install FFmpeg, and Deno for YouTube. Open PowerShell and run:
+1. Download `HumShelf-Setup-x.y.z.exe` from the [latest release](https://github.com/HumShelf/humshelf/releases/latest).
+2. Run it. It needs no admin rights, and everything HumShelf needs is included.
 
-   ```powershell
-   winget install Gyan.FFmpeg
-   winget install DenoLand.Deno
-   ```
+Windows may show **Windows protected your PC**, because the installer has no paid signature. Click **More info**, then
+**Run anyway**. To check your download first, compare the output of `Get-FileHash` in PowerShell with `SHA256SUMS.txt` in
+the release.
 
-3. Download this repository (**Code > Download ZIP**), unpack it, and double-click `run-standalone.bat`.
+Uninstalling keeps your library and settings in `%LOCALAPPDATA%\HumShelf`.
 
-The first start takes a few minutes. To build an installer that needs no Python, run `./build-installer.ps1`; it needs
-[Inno Setup](https://jrsoftware.org/isinfo.php).
+<details>
+<summary>Run or build it from the source code</summary>
+
+To run it, install Python 3.11 or newer, `winget install Gyan.FFmpeg DenoLand.Deno`, and double-click `run-standalone.bat`.
+
+To build the installer, install Python 3.13 and [Inno Setup](https://jrsoftware.org/isinfo.php), and run
+`./build-installer.ps1`.
+
+</details>
 
 **macOS and Linux**
 

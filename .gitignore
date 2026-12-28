@@ -39,7 +39,7 @@ backend/app/cache/*
 # Standalone Edition build artifacts (PyInstaller / installers) — docs/features-v7.md
 dist/
 *.spec.bak
-backend/vendor/ffmpeg/
+backend/vendor/
 
 # Secrets — yt-dlp session cookies (never commit)
 cookies.txt

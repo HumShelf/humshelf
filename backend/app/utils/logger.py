@@ -60,7 +60,9 @@ def _configure_handlers() -> None:
     with _setup_lock:
         if app_logger.handlers:
             return
-        handlers: list[logging.Handler] = [logging.StreamHandler(sys.stdout)]
+        # The installed desktop app has no console.
+        frozen = getattr(sys, "frozen", False)
+        handlers: list[logging.Handler] = [] if frozen else [logging.StreamHandler(sys.stdout)]
         log_file = _log_file()
         if log_file:
             try:

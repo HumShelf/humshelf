@@ -1,0 +1,4 @@
+# Everything that build-standalone.ps1 needs to build the Windows app.
+-r requirements.txt
+-r requirements-standalone.txt
+pyinstaller==6.22.3

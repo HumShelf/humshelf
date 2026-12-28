@@ -19,6 +19,7 @@ Frontend selection (env overrides):
 This is the entrypoint that gets frozen into the desktop binary (PyInstaller).
 """
 
+import io
 import json
 import os
 import socket
@@ -27,9 +28,11 @@ import threading
 import time
 import urllib.request
 import webbrowser
+from pathlib import Path
 from typing import Optional
 
-from app.standalone.app_dirs import move_former_data
+from app.standalone import single_instance
+from app.standalone.app_dirs import data_dir, move_former_data
 
 DEFAULT_PORT = 8000
 
@@ -49,13 +52,12 @@ _SHADOW_ENV_KEYS = (
 )
 
 
-def _bundled_ffmpeg():
-    """Path to the ffmpeg shipped inside a frozen (PyInstaller) build, or None when running from source."""
+def _bundled_program(name: str) -> Optional[str]:
+    """Path to a program inside the installed app (PyInstaller), or None when running from source."""
     base = getattr(sys, "_MEIPASS", None)
     if not base:
         return None
-    exe = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
-    candidate = os.path.join(base, "ffmpeg", exe)
+    candidate = os.path.join(base, name, f"{name}.exe" if os.name == "nt" else name)
     return candidate if os.path.isfile(candidate) else None
 
 
@@ -64,9 +66,39 @@ def _prepare_environment() -> None:
     os.environ["APP_PROFILE"] = "standalone"
     for key in _SHADOW_ENV_KEYS:
         os.environ.setdefault(key, "")
-    ffmpeg = _bundled_ffmpeg()
+    ffmpeg = _bundled_program("ffmpeg")
     if ffmpeg:
         os.environ.setdefault("FFMPEG_PATH", ffmpeg)
+    deno = _bundled_program("deno")
+    if deno:  # yt-dlp looks for it in PATH.
+        os.environ["PATH"] = os.path.dirname(deno) + os.pathsep + os.environ.get("PATH", "")
+
+
+def _collect_output() -> Optional[io.StringIO]:
+    """Keep what is printed if there is no console, as in the installed app. Printing would fail there."""
+    if sys.stdout is not None and sys.stderr is not None:
+        return None
+    collected = io.StringIO()
+    sys.stdout = sys.stderr = collected
+    return collected
+
+
+def _write_output_to_file(collected: io.StringIO, folder: str) -> None:
+    """Send the output so far, and all that follows, to ``logs/start.log``. Each start begins a new file."""
+    try:
+        file = open(os.path.join(folder, "logs", "start.log"), "w", encoding="utf-8", buffering=1)
+    except OSError:
+        file = open(os.devnull, "w", encoding="utf-8")
+    file.write(collected.getvalue())
+    sys.stdout = sys.stderr = file
+
+
+def _wait_without_console() -> None:
+    """Show a small window that ends the app, for the browser mode without a console (Windows)."""
+    import ctypes
+
+    text = "HumShelf is running in your browser.\n\nClick OK to quit HumShelf."
+    ctypes.windll.user32.MessageBoxW(None, text, "HumShelf", 0x40)
 
 
 def _pick_port(preferred: int = DEFAULT_PORT) -> int:
@@ -206,7 +238,7 @@ def _run_window(url: str) -> bool:
         return False
     try:
         window = webview.create_window(
-            "HumShelf",
+            single_instance.WINDOW_TITLE,
             url,
             width=1280,
             height=820,
@@ -225,7 +257,13 @@ def _run_window(url: str) -> bool:
 
 
 def main() -> int:
+    collected = _collect_output()
     _prepare_environment()
+    folder = Path(os.environ.get("DATA_DIR") or data_dir())
+    if not single_instance.acquire(folder):
+        print("[desktop] HumShelf is running already.")
+        single_instance.show_running(folder)
+        return 0
     move_former_data()
     preferred = int(os.environ.get("HUMSHELF_PORT", DEFAULT_PORT))
     port = _pick_port(preferred)
@@ -234,6 +272,9 @@ def main() -> int:
     import uvicorn
 
     from app.config import settings
+
+    if collected is not None:
+        _write_output_to_file(collected, settings.DATA_DIR)
 
     # Prefer a self-updating yt-dlp from the data dir, before app.main imports yt_dlp.
     try:
@@ -260,7 +301,7 @@ def main() -> int:
     print(f"  Profile : {settings.APP_PROFILE}  (auth: {settings.auth_mode()})")
     print(f"  Data    : {settings.DATA_DIR}")
     print(f"  Library : {settings.MUSIC_PATH}")
-    print(f"  FFmpeg  : {settings.ffmpeg_executable()}{'  (bundled)' if _bundled_ffmpeg() else ''}")
+    print(f"  FFmpeg  : {settings.ffmpeg_executable()}{'  (bundled)' if _bundled_program('ffmpeg') else ''}")
     print(f"  URL     : {url}")
     if remote:
         print("-" * 60)
@@ -269,8 +310,10 @@ def main() -> int:
         print(f"    PIN     : {pin}")
     print("=" * 60)
 
+    # Without a console, the list of requests would only fill the file.
+    log_level = "info" if collected is None else "warning"
     # proxy_headers off: no proxy sits in front, so clients must not choose their address.
-    config = uvicorn.Config(app, host=bind_host, port=port, log_level="info", proxy_headers=False)
+    config = uvicorn.Config(app, host=bind_host, port=port, log_level=log_level, proxy_headers=False)
     server = uvicorn.Server(config)
     thread = threading.Thread(target=server.run, name="uvicorn", daemon=True)
     thread.start()
@@ -306,6 +349,11 @@ def main() -> int:
 
     if mode == "browser":
         webbrowser.open(url)
+
+    if collected is not None and mode == "browser":
+        _wait_without_console()
+        _shutdown()
+        return 0
 
     print("[desktop] Running. Press Ctrl+C to quit.")
     try:

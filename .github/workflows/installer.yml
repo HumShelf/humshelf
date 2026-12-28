@@ -1,0 +1,62 @@
+name: Windows installer
+
+# A tag such as v2.13.0 creates a draft release with the installer. Publish the draft by hand after trying it.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: The tag must match the version of the app
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: grep -qx "#define MyAppVersion \"${GITHUB_REF_NAME#v}\"" <(tr -d '\r' < HumShelf.iss)
+      - name: Inno Setup
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Build
+        shell: powershell
+        run: |
+          ./build-standalone.ps1 -Python python
+          ./build-installer.ps1 -SkipBuild
+      - name: Install, start and uninstall
+        shell: powershell
+        run: ./backend/packaging/test-installer.ps1
+      - name: Checksum
+        shell: bash
+        working-directory: dist/installer
+        run: sha256sum HumShelf-Setup-*.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: HumShelf-Setup
+          path: dist/installer/
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -n HumShelf-Setup -D files
+          gh release create "$GITHUB_REF_NAME" files/* --draft --title "HumShelf ${GITHUB_REF_NAME#v}" \
+            --notes "See the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)."

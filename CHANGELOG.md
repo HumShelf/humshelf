@@ -14,7 +14,19 @@ this repository, which starts at version 2.10.0.
 | [v4](docs/features-v4.md) | Hide the wait for uncached tracks | 2.9.19 | Resolver timing logs shipped. Hover and search prefetch are backlog |
 | [v5](docs/features-v5.md) | Permanent library import, AI Shuffle | 2.9.20 | Shipped |
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
-| [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with local installer builds only (no CI). On-device mobile is a later CR |
+| [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
+
+## 2.13.0 - 2026-12-28
+
+### Added
+- Windows installer that contains everything, so Python, FFmpeg and Deno no longer have to be installed. GitHub builds and
+  tests it for each release.
+- The installer contains the licenses of all programs and libraries in it.
+
+### Changed
+- Desktop app on Windows: the installed app has its own icon and no longer opens a black console window. Its messages are in
+  `logs\start.log` in the data folder.
+- Desktop app on Windows: starting HumShelf again shows the running window instead of opening the same library twice.
 
 ## 2.12.0 - 2026-12-28
 

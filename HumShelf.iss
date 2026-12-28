@@ -8,7 +8,7 @@
 ; intentionally NOT removed on uninstall, so a reinstall keeps your collected library.
 
 #define MyAppName "HumShelf"
-#define MyAppVersion "2.12.0"
+#define MyAppVersion "2.13.0"
 #define MyAppPublisher "HumShelf"
 #define MyAppURL "https://github.com/HumShelf/humshelf"
 #define MyAppExeName "HumShelf.exe"
@@ -35,12 +35,21 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
+SetupIconFile=build\humshelf.ico
+LicenseFile=LICENSE
+VersionInfoVersion={#MyAppVersion}
+; The app holds this name while it runs, so that setup can ask to close it (single_instance.py).
+AppMutex=HumShelf
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[InstallDelete]
+; Files of the previous version that the new one no longer has. Music and settings are in another folder.
+Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
 ; The entire one-folder PyInstaller build (exe + _internal with Python, deps, ffmpeg, web UI).
