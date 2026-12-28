@@ -6,6 +6,7 @@ from typing import Any, List, Optional
 from sqlalchemy import ColumnElement
 from sqlmodel import Session, col, or_, select
 
+from app.api_constants import API_V1_PREFIX
 from app.db import engine
 from app.models import SourceType, Track, User, UserActivity
 from app.services import ytmusic
@@ -41,7 +42,11 @@ def public_track(track: Track, **extra: Any) -> dict:
         track: The track row.
         extra: More fields to add, such as ``is_liked``.
     """
-    return {**track.model_dump(exclude={"local_path", "search_text"}), **extra}
+    public = {**track.model_dump(exclude={"local_path", "search_text", "cover"}), **extra}
+    if track.cover and track.local_path:
+        # Relative, because clients reach the server under different addresses. The key changes with the picture.
+        public["thumbnail"] = f"{API_V1_PREFIX}/tracks/{track.id}/cover?v={track.cover}"
+    return public
 
 
 def is_available() -> ColumnElement[bool]:

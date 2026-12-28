@@ -14,6 +14,7 @@ from sqlmodel import Session, col, or_, select
 from app.config import settings
 from app.db import engine
 from app.models import SourceType, Track
+from app.services.covers import find_cover, update_cover
 from app.utils.logger import setup_logger
 
 _logger = setup_logger(__name__)
@@ -236,6 +237,9 @@ def scan_file(file_path: Path, session: Session) -> bool:
             return True
         track = session.exec(select(Track).where(Track.local_path == str(file_path))).first()
         if track and not _needs_reading(track):
+            if update_cover(track):
+                session.add(track)
+                session.commit()
             return True
 
         tags = _describe(file_path, _read_tags(file_path))
@@ -249,6 +253,7 @@ def scan_file(file_path: Path, session: Session) -> bool:
         track.duration = tags.duration
         track.local_path = str(file_path)
         track.is_cached = True
+        track.cover = find_cover(file_path)
         session.add(track)
         session.commit()
         _logger.info("%s track: %s - %s", action, tags.artist, tags.title)

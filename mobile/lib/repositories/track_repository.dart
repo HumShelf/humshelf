@@ -19,7 +19,7 @@ class TrackRepository {
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
-      return data.map((json) => Track.fromJson(json)).toList();
+      return data.map((json) => Track.fromJson(json, server: apiClient.baseUrl)).toList();
     }
     return [];
   }
@@ -61,7 +61,7 @@ class TrackRepository {
     final response = await apiClient.get('/tracks/liked');
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
-      return data.map((json) => Track.fromJson(json)).toList();
+      return data.map((json) => Track.fromJson(json, server: apiClient.baseUrl)).toList();
     }
     throw ApiException.fromResponse(response, 'Could not load your liked songs');
   }
@@ -79,7 +79,7 @@ class TrackRepository {
     final response = await apiClient.get('/playlists/$playlistId/tracks');
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
-      return data.map((json) => Track.fromJson(json)).toList();
+      return data.map((json) => Track.fromJson(json, server: apiClient.baseUrl)).toList();
     }
     throw ApiException.fromResponse(response, 'Could not load the playlist');
   }
@@ -158,7 +158,7 @@ class TrackRepository {
     );
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
-      return data.map((json) => Track.fromJson(json)).toList();
+      return data.map((json) => Track.fromJson(json, server: apiClient.baseUrl)).toList();
     }
     throw ApiException.fromResponse(response, 'no suggestions available');
   }

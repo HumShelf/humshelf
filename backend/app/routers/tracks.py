@@ -11,6 +11,7 @@ from urllib.parse import quote
 from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import FileResponse
 from sqlalchemy import ColumnElement, and_, desc
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, col, func, or_, select
@@ -23,7 +24,7 @@ from app.limiter_ext import limiter
 from app.models import PlayHistory, SourceType, Track, User, UserActivity
 from app.public_api import api_v1_base_url
 from app.schemas import AiShuffleBody, StreamGrantBody
-from app.services import library_import, streamer
+from app.services import covers, library_import, streamer
 from app.services.ai_shuffle import get_ai_suggestions, resolve_suggestions_to_tracks
 from app.services.cache_manager import CACHE_DIR, promote_track_to_cache
 from app.services.track_service import (
@@ -776,6 +777,20 @@ def get_track(
     if current_user:
         apply_is_liked_flags(session, current_user, [result])
     return result
+
+
+@router.get("/{track_id}/cover")
+def get_cover(track_id: str, session: Session = Depends(get_session)) -> FileResponse:
+    """
+    Get the cover of a track from the library. Like the metadata, it needs no login: image tags cannot send one.
+    """
+    track = session.get(Track, track_id)
+    path = covers.servable_file(track) if track else None
+    if path is None:
+        raise HTTPException(status_code=404, detail="No cover")
+    # The address contains the key of the picture, so browsers may keep it.
+    headers = {"Cache-Control": "public, max-age=31536000, immutable"}
+    return FileResponse(path, media_type="image/jpeg", headers=headers)
 
 
 @router.get("/{track_id}/related")

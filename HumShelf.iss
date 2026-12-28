@@ -8,7 +8,7 @@
 ; intentionally NOT removed on uninstall, so a reinstall keeps your collected library.
 
 #define MyAppName "HumShelf"
-#define MyAppVersion "2.11.0"
+#define MyAppVersion "2.12.0"
 #define MyAppPublisher "HumShelf"
 #define MyAppURL "https://github.com/HumShelf/humshelf"
 #define MyAppExeName "HumShelf.exe"

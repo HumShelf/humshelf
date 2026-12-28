@@ -14,7 +14,7 @@ desktop window and on your phone. Hum a tune to find a song.
 
 ## Features
 
-- **Your library:** MP3, FLAC, M4A, OGG and Opus files. New files appear by themselves.
+- **Your library:** MP3, FLAC, M4A, OGG and Opus files, with their covers. New files appear by themselves.
 - **One search** for your own files and YouTube Music.
 - **Hum to search:** record ten seconds of humming, and HumShelf suggests the song. *Needs a Google Gemini API key.*
 - **AI radio:** when the queue ends, HumShelf continues with matching songs. *Needs a Groq API key.*

@@ -16,6 +16,14 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with local installer builds only (no CI). On-device mobile is a later CR |
 
+## 2.12.0 - 2026-12-28
+
+### Added
+- Covers for your own music, from the file itself or from a picture next to it, such as `cover.jpg` or `folder.jpg`. Songs
+  that are already in the library get theirs at the next start. Your files are only read; small copies are kept in the cache.
+- Songs saved from YouTube show the cover from their file, so it is no longer loaded from Google.
+- Mobile: shows these covers too. The app must be updated for that.
+
 ## 2.11.0 - 2026-12-28
 
 ### Added

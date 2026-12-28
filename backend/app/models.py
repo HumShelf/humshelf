@@ -61,6 +61,8 @@ class Track(SQLModel, table=True):
     is_cached: bool = Field(default=False)
     duration: Optional[int] = None
     thumbnail: Optional[str] = Field(default=None)
+    # Key of the cover found in the file or its folder (see services/covers.py); None until it was looked for.
+    cover: Optional[str] = Field(default=None)
     added_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc)
     )

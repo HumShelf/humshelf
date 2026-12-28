@@ -27,7 +27,9 @@ class Track {
     this.isLiked = false,
   });
 
-  factory Track.fromJson(Map<String, dynamic> json) {
+  /// Read a track from the API. Covers of the user's own files have an address relative to [server].
+  factory Track.fromJson(Map<String, dynamic> json, {String server = ''}) {
+    final String? thumbnail = json['thumbnail'];
     return Track(
       id: json['id'] ?? '',
       title: json['title'] ?? 'Unknown',
@@ -37,7 +39,7 @@ class Track {
       remoteId: json['remote_id'],
       isCached: json['is_cached'] ?? false,
       duration: json['duration'],
-      thumbnail: json['thumbnail'],
+      thumbnail: thumbnail == null ? null : Uri.tryParse(server)?.resolve(thumbnail).toString(),
       isLiked: json['is_liked'] ?? false,
     );
   }
