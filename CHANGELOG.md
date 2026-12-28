@@ -16,6 +16,12 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with local installer builds only (no CI). On-device mobile is a later CR |
 
+## 2.10.3 - 2026-12-28
+
+### Changed
+- The icons are part of HumShelf and no longer loaded from unpkg.com, so they also work without internet. This also
+  removes the message about `lucide.min.js.map` in the browser's developer tools.
+
 ## 2.10.2 - 2026-12-28
 
 ### Fixed

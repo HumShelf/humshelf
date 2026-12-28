@@ -37,6 +37,18 @@ def test_zebra_game_keeps_its_inline_script() -> None:
     assert _script_policy("/zebra") == "script-src 'self' 'unsafe-inline'"
 
 
+def test_page_loads_its_scripts_from_this_server() -> None:
+    """The icons must work without internet; only Google's login button may load a script from elsewhere."""
+    assert _script_policy("/") == "script-src 'self' https://accounts.google.com"
+    scripts = re.findall(r'<script[^>]*\ssrc="([^"]+)"', (_STATIC / "index.html").read_text(encoding="utf-8"))
+    scripts.remove("https://accounts.google.com/gsi/client")
+    assert any("lucide" in script for script in scripts)
+    client = TestClient(app)
+    for script in scripts:
+        assert script.startswith("/static/")
+        assert client.get(script).status_code == 200
+
+
 def test_policy_allows_google_login_button() -> None:
     """Google's button needs its script, its stylesheet and a frame."""
     policy = TestClient(app).get("/").headers["content-security-policy"]

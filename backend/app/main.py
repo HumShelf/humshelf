@@ -128,7 +128,7 @@ def _content_security_policy(path: str) -> str:
     self-contained file and is the only page that needs them.
     """
     script_src = "script-src 'self' 'unsafe-inline'" if path == _ZEBRA_PATH else (
-        "script-src 'self' https://accounts.google.com https://unpkg.com"
+        "script-src 'self' https://accounts.google.com"
     )
     return (
         "default-src 'self'; "
