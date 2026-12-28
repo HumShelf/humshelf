@@ -1,0 +1,21 @@
+# Data and secrets of the developer
+app/db/
+app/cache/
+app/library/
+logs/
+.env*
+cookies.txt
+*.db
+*.bak
+
+# Not needed on the server
+vendor/
+build/
+dist/
+app/tests/
+desktop.spec
+requirements-standalone.txt
+**/__pycache__/
+**/.pytest_cache/
+.mypy_cache/
+.ruff_cache/

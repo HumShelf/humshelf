@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+mobile/android/app/google-services.json
+mobile/ios/Runner/GoogleService-Info.plist
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project Specific
+backend/app/db/
+/app/db/
+backend/app/cache/*
+!backend/app/cache/.gitkeep
+
+# Standalone Edition build artifacts (PyInstaller / installers) — docs/features-v7.md
+dist/
+*.spec.bak
+backend/vendor/ffmpeg/
+
+# Secrets — yt-dlp session cookies (never commit)
+cookies.txt
+
+# Logs
+backend/logs/*
+!backend/logs/.gitkeep
+monitoring.txt
+
+# Local notes, tool settings and tool output
+.claude/settings.local.json
+docs/issue.txt
+mobile/analysis_output.txt
+mobile/android/key.properties
+*.jks
+*.keystore

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android can list host names here, but not address ranges such as 192.168.0.0/16. A paired desktop
+    has such an address and no certificate, so HTTP stays possible at this level. The app itself
+    refuses HTTP outside the home network: see ApiClient.isSafeUrl.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

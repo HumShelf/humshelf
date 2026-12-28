@@ -1,0 +1,78 @@
+# Backend only. TLS / tunnel / reverse proxy (Caddy, nginx, Traefik, cloudflared, etc.)
+# live in separate infra; optional external network below lets a proxy on that network
+# reach this service as host name "backend" port 8000.
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    # Not root. Set PUID and PGID in .env if your music folder belongs to another user ("id -u").
+    user: "${PUID:-1000}:${PGID:-1000}"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      # Host paths: MUSIC_HOST_ROOT if set, else MUSIC_PATH (folder that contains library/, cache/, db/)
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/library:/app/library
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/cache:/app/cache
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/db:/app/db
+      - ./backend/app:/app/app
+      # Writable: yt-dlp persists refreshed session cookies back to this file on
+      # every close(); a :ro mount makes that fail with "Read-only file system"
+      # after an otherwise-successful download (crashes the request on shutdown).
+      - ./cookies.txt:/app/cookies.txt
+    env_file: .env
+    # Inside the container paths must match the volume targets above (do not use host paths here).
+    environment:
+      MUSIC_PATH: /app/library
+      CACHE_DIR: /app/cache
+      # Proxies that may report the address of a client: containers on the Docker networks.
+      # If you publish port 8000 instead of using a proxy, set TRUSTED_PROXIES= (empty) in .env.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES-172.16.0.0/12,192.168.0.0/16}
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    networks:
+      - humshelf-network
+      - infra-net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '2' # was 0.5
+          memory: 1024M # was 512M
+
+  # Gives the backend's user access to the database and cache, and to library files that earlier
+  # versions created as root. Other library files stay as they are.
+  db-init:
+    image: alpine:3.23
+    volumes:
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/library:/library
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/cache:/cache
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/db:/db
+    environment:
+      OWNER: "${PUID:-1000}:${PGID:-1000}"
+    command:
+      - sh
+      - -c
+      - |
+        chown -R "$$OWNER" /db /cache && find /library -user root -exec chown "$$OWNER" {} + \
+          || echo "Some files could not be changed. On network or Windows drives this is normal."
+    networks:
+      - humshelf-network
+
+networks:
+  humshelf-network:
+    driver: bridge
+  infra-net: 
+    external: true
