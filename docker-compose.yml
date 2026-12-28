@@ -1,42 +1,36 @@
-# Backend only. TLS / tunnel / reverse proxy (Caddy, nginx, Traefik, cloudflared, etc.)
-# live in separate infra; optional external network below lets a proxy on that network
-# reach this service as host name "backend" port 8000.
+# HumShelf on a home server: "docker compose up -d", then open http://<address of the server>:8000
+# No setting is required. To change some, copy .env.example to .env.
+# Behind a reverse proxy, also use docker-compose.proxy.yml (see docs/docker.md).
 services:
   backend:
+    # The published image, or a build from this folder if there is none or with "up --build".
+    image: ghcr.io/humshelf/humshelf:${HUMSHELF_VERSION:-latest}
     build:
       context: ./backend
-      dockerfile: Dockerfile
     restart: unless-stopped
     # Not root. Set PUID and PGID in .env if your music folder belongs to another user ("id -u").
     user: "${PUID:-1000}:${PGID:-1000}"
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
+    ports:
+      - "${HUMSHELF_PORT:-8000}:8000"
     volumes:
-      # Host paths: MUSIC_HOST_ROOT if set, else MUSIC_PATH (folder that contains library/, cache/, db/)
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/library:/app/library
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/cache:/app/cache
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/db:/app/db
-      - ./backend/app:/app/app
-      # Writable: yt-dlp persists refreshed session cookies back to this file on
-      # every close(); a :ro mount makes that fail with "Read-only file system"
-      # after an otherwise-successful download (crashes the request on shutdown).
-      - ./cookies.txt:/app/cookies.txt
-    env_file: .env
+      # MUSIC_PATH contains library/, cache/ and db/. LIBRARY_PATH is for music that is somewhere else.
+      - ${LIBRARY_PATH:-${MUSIC_HOST_ROOT:-${MUSIC_PATH:-./data}}/library}:/app/library
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH:-./data}}/cache:/app/cache
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH:-./data}}/db:/app/db
+    env_file:
+      - path: .env
+        required: false
     # Inside the container paths must match the volume targets above (do not use host paths here).
     environment:
       MUSIC_PATH: /app/library
       CACHE_DIR: /app/cache
       TEMP_DIR: /tmp/humshelf_cache
-      # Proxies that may report the address of a client: containers on the Docker networks.
-      # If you publish port 8000 instead of using a proxy, set TRUSTED_PROXIES= (empty) in .env.
-      TRUSTED_PROXIES: ${TRUSTED_PROXIES-172.16.0.0/12,192.168.0.0/16}
     depends_on:
       db-init:
         condition: service_completed_successfully
-    networks:
-      - humshelf-network
-      - infra-net
     logging:
       driver: "json-file"
       options:
@@ -47,33 +41,29 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 60s
+      start_interval: 2s
     deploy:
       resources:
         limits:
-          cpus: '2' # was 0.5
-          memory: 1024M # was 512M
+          cpus: "${CPU_LIMIT:-0}" # 0 = no limit
+          memory: 1024M
 
-  # Gives the backend's user access to the database and cache, and to library files that earlier
-  # versions created as root. Other library files stay as they are.
+  # Gives the backend's user access to the database and cache. Your music keeps its owner; only a library folder that
+  # is still empty is changed, because Docker creates missing folders as root.
   db-init:
     image: alpine:3.23
+    network_mode: none
     volumes:
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/library:/library
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/cache:/cache
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/db:/db
+      - ${LIBRARY_PATH:-${MUSIC_HOST_ROOT:-${MUSIC_PATH:-./data}}/library}:/library
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH:-./data}}/cache:/cache
+      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH:-./data}}/db:/db
     environment:
       OWNER: "${PUID:-1000}:${PGID:-1000}"
     command:
       - sh
       - -c
       - |
-        chown -R "$$OWNER" /db /cache && find /library -user root -exec chown "$$OWNER" {} + \
+        [ -n "$$(ls -A /library)" ] || chown "$$OWNER" /library
+        chown -R "$$OWNER" /db /cache \
           || echo "Some files could not be changed. On network or Windows drives this is normal."
-    networks:
-      - humshelf-network
-
-networks:
-  humshelf-network:
-    driver: bridge
-  infra-net: 
-    external: true

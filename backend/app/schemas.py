@@ -19,7 +19,7 @@ class UserPublic(BaseModel):
 
 class RegisterBody(BaseModel):
     username: str = Field(min_length=1, max_length=128)
-    email: EmailStr
+    email: Optional[EmailStr] = None
     password: str = Field(min_length=8, max_length=256)
 
 

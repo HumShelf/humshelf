@@ -6,7 +6,24 @@ Build a self-hosted music streaming ecosystem for Raspberry Pi 5 (Ubuntu). The s
 ## 2. Infrastructure & Networking
 - **Hardware:** Raspberry Pi 5 with internal SSD.
 - **Domain / HTTPS:** Your public hostname (e.g. `music.example.com`) is configured at the edge (DNS, TLS, tunnel). This repo does **not** run `cloudflared` or Caddy; those typically live in a separate stack such as **pi-infra**.
-- **This Compose file:** Defines the **backend** and **db-init** only. Optional external network **`infra-net`** lets a reverse proxy on that network forward to **`backend:8000`** by service name.
+- **`docker-compose.yml`:** Defines the **backend** and **db-init** only, and opens port 8000. It needs no `.env`.
+
+### Reverse proxy
+
+If your proxy or tunnel runs in Docker, let it reach HumShelf over its own network. Add this to `.env`, with the name from
+`docker network ls`, and run `docker compose up -d`:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml
+PROXY_NETWORK=proxy
+```
+
+The proxy then forwards to `http://backend:8000`. Port 8000 is no longer open on the server, and HumShelf believes the client
+addresses that containers report (`TRUSTED_PROXIES`). Create the first account before you make the server public, because
+whoever comes first can create it.
+
+### More about the network
+
 - **App configuration:** Use **`PUBLIC_API_BASE_URL`** in `.env` when clients reach the API on a public `https://…` host while the app sees an internal `Host` header. The backend does **not** read tunnel tokens (`CLOUDFLARE_TUNNEL_TOKEN` is not an application setting).
 
 ### Optional `.env` (proxy + YouTube)
@@ -22,8 +39,8 @@ Build a self-hosted music streaming ecosystem for Raspberry Pi 5 (Ubuntu). The s
     - `/srv/humshelf/db`: Storage for SQLite database.
 - **Requirement:** Ensure Docker volumes are mapped correctly to these persistent paths.
 - **Permissions:** The backend runs as user and group 1000. Set `PUID` and `PGID` in `.env` if the folder belongs to another
-  user. At every start, `db-init` gives this user the `db` and `cache` folders, and library files that belong to root.
-  `cookies.txt` must be writable for the same user, because yt-dlp updates it.
+  user. At every start, `db-init` gives this user the `db` and `cache` folders, and an empty `library`
+  folder. Music that is already there keeps its owner.
 
 ## 4. Authentication (Google OAuth2)
 - **Status:** Closed. The first account can always register; family members are listed in `ALLOWED_EMAILS`.
@@ -143,7 +160,7 @@ If logs show **Signature solving failed**, **n challenge solving failed**, **Onl
   `docker compose build --pull backend && docker compose up -d backend`
 - **Verify inside the container:**  
   `docker compose exec backend sh -c "deno --version && yt-dlp --version"`  
-- **Cookies** (often needed from datacenter IPs): export `cookies.txt` from a logged-in browser and set **`YTDLP_COOKIES_FILE`** in `.env` to its path **inside the container** (mount the file or bake it into a path you pass through `environment:`). See [yt-dlp EJS](https://github.com/yt-dlp/yt-dlp/wiki/EJS) and [PO Token Guide](https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide) if mweb formats still 403.
+- **Cookies** (often needed from datacenter IPs): export `cookies.txt` from a logged-in browser and put it in the `db` folder, as described in [cookies-configuration.md](cookies-configuration.md). See [yt-dlp EJS](https://github.com/yt-dlp/yt-dlp/wiki/EJS) and [PO Token Guide](https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide) if mweb formats still 403.
 
 #### Resolved: YouTube playback failures (December 2026)
 
@@ -220,7 +237,7 @@ The copy is `<MUSIC_PATH>/db/backup.db`. To run it every night at 3:30 and keep 
 30 3 * * * cd /opt/humshelf && docker compose exec -T backend python -c "import sqlite3; s = sqlite3.connect('/app/db/humshelf.db'); d = sqlite3.connect('/app/db/backup.db'); s.backup(d); d.close()" && cp /srv/humshelf/db/backup.db "/mnt/backup/humshelf-$(date +\%F).db" && ls -1t /mnt/backup/humshelf-*.db | tail -n +15 | xargs -r rm
 ```
 
-Back up `.env`, `cookies.txt` and the `library` folder too. The cache can be downloaded again.
+Back up `.env`, the `library` folder, and `secret.key` in the `db` folder too. Without `secret.key`, everybody has to log in again. The cache can be downloaded again.
 
 **Restore:** stop the backend, replace `humshelf.db` with the copy, delete `humshelf.db-wal` and `humshelf.db-shm`, and
 start again. Before an update that changes the database, the server also saves a copy named

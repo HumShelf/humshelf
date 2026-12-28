@@ -74,41 +74,28 @@ Start `run-remote.bat` instead. It shows an address and a PIN for the [mobile ap
 
 For several users, or a computer that is always on, such as a Raspberry Pi 5.
 
-1. Prepare the settings:
+1. Install [Docker](https://docs.docker.com/engine/install/), then download and start HumShelf:
 
    ```bash
    git clone https://github.com/HumShelf/humshelf.git
    cd humshelf
-   cp .env.example .env
-   touch cookies.txt
-   docker network create infra-net
+   docker compose up -d
    ```
 
-2. Edit `.env`. Set `JWT_SECRET` to a random value (`openssl rand -hex 32`), and `MUSIC_PATH` to a folder that contains `library`,
-   `cache` and `db`. Your music belongs in `library`. Empty the `DOMAIN`, `API_SUBDOMAIN`, `PUBLIC_API_BASE_URL` and `GOOGLE_...`
-   lines if you have no domain, and the two `..._API_KEY` lines if you have no keys. If your user id is not 1000, set `PUID` and `PGID`.
-3. To reach the server without a reverse proxy, create `docker-compose.override.yml`:
-
-   ```yaml
-   services:
-     backend:
-       ports:
-         - "8000:8000"
-       environment:
-         TRUSTED_PROXIES: ""
-   ```
-
-4. Start it with `docker compose up -d --build`.
-5. Create the first account. After that, registration is closed.
+2. Open `http://<address of the server>:8000` and create your account. After that, registration is closed.
+3. Copy your music to `data/library`, or use a folder that you already have: create a file named `.env` with this line, and
+   run `docker compose up -d` again.
 
    ```bash
-   docker compose exec backend curl -s http://localhost:8000/api/v1/auth/register \
-     -H "Content-Type: application/json" -d '{"username": "me", "email": "me@example.com", "password": "..."}'
+   LIBRARY_PATH=/path/to/your/music
    ```
 
-6. Open `http://<address of the server>:8000` and log in.
+All other settings are optional and described in [.env.example](.env.example). If your user id (`id -u`) is not 1000, set
+`PUID` and `PGID`, so that HumShelf can save songs in your folder.
 
-Do not open port 8000 to the internet. Use a reverse proxy or tunnel with HTTPS instead. More about
+To update, run `git pull` and `docker compose up -d --build`.
+
+Do not open port 8000 to the internet. Use a [reverse proxy or tunnel with HTTPS](docs/docker.md#reverse-proxy) instead. More about
 [Docker and backups](docs/docker.md), [Google login](docs/local-setup.md) and [YouTube cookies](docs/cookies-configuration.md).
 
 ## How it is built

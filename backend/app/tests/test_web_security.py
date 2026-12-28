@@ -38,10 +38,9 @@ def test_zebra_game_keeps_its_inline_script() -> None:
 
 
 def test_page_loads_its_scripts_from_this_server() -> None:
-    """The icons must work without internet; only Google's login button may load a script from elsewhere."""
+    """The page must work without internet. main.js adds Google's script only if its login is configured."""
     assert _script_policy("/") == "script-src 'self' https://accounts.google.com"
     scripts = re.findall(r'<script[^>]*\ssrc="([^"]+)"', (_STATIC / "index.html").read_text(encoding="utf-8"))
-    scripts.remove("https://accounts.google.com/gsi/client")
     assert any("lucide" in script for script in scripts)
     client = TestClient(app)
     for script in scripts:

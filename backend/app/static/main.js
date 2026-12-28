@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.14.0");
+console.log("HumShelf v2.15.0");
 
 const state = {
     user: null,
@@ -110,8 +110,18 @@ const submitLogin = async (event) => {
     const form = event.currentTarget;
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
+    const username = form.elements.username.value.trim();
+    const password = form.elements.password.value;
     try {
-        const res = await API.login(form.elements.username.value.trim(), form.elements.password.value);
+        if (CONFIG.setupRequired) {
+            const created = await API.register(username, password);
+            if (!created.ok) {
+                UI.showToast(await errorMessage(created, 'The account could not be created'));
+                return;
+            }
+            CONFIG.setupRequired = false; // If the login fails now, the next try must not register again.
+        }
+        const res = await API.login(username, password);
         const body = await res.json().catch(() => ({}));
         if (!res.ok) {
             UI.showToast(body.message || "Login failed, try again.");
@@ -125,6 +135,18 @@ const submitLogin = async (event) => {
     } finally {
         button.disabled = false;
     }
+};
+
+/** On a new server, turn the login window into one that creates the first account. */
+const showSetup = () => {
+    document.getElementById('auth-title').innerText = 'Create your account';
+    document.getElementById('auth-text').innerText = 'This is a new HumShelf server, and the first account is yours.';
+    const form = document.getElementById('login-form');
+    form.elements.password.autocomplete = 'new-password';
+    form.elements.password.minLength = 8;
+    form.elements.password.placeholder = 'Password (at least 8 characters)';
+    form.querySelector('button[type="submit"]').innerText = 'Create account';
+    document.getElementById('auth-modal').style.display = 'flex';
 };
 
 /** Load the logged-in user. An expired login is renewed; a rejected one is forgotten. */
@@ -311,6 +333,7 @@ const initApp = async () => {
             CONFIG.authMode = sysConfig.auth_mode;
             CONFIG.profile = sysConfig.profile;
             CONFIG.youtube = sysConfig.youtube_enabled;
+            CONFIG.setupRequired = sysConfig.setup_required;
             console.log('[App] System config loaded. Profile:', sysConfig.profile, 'auth:', sysConfig.auth_mode);
         } else {
             console.warn('[App] Failed to fetch system config:', configRes.status);
@@ -337,10 +360,9 @@ const initApp = async () => {
         }
     }
 
-    // Only show Google login when actually using OAuth (skip in local/standalone mode).
-    if (!state.user && CONFIG.authMode !== 'local') {
-        initGoogleLogin();
-    }
+    // Google is only contacted if its login is configured.
+    if (!state.user && CONFIG.googleClientId) initGoogleLogin();
+    if (!state.user && CONFIG.setupRequired) showSetup();
 
     // The desktop edition logs in by itself, so logging out makes no sense there.
     document.getElementById('btn-logout').hidden = !state.user || CONFIG.authMode === 'local';
@@ -364,11 +386,16 @@ const initApp = async () => {
 };
 
 const initGoogleLogin = () => {
+    document.getElementById('google-login').hidden = false;
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    document.head.append(script);
     const checkGoogle = setInterval(() => {
         if (window.google?.accounts) {
             clearInterval(checkGoogle);
             window.google.accounts.id.initialize({
-                client_id: CONFIG.googleClientId || 'default_client_id',
+                client_id: CONFIG.googleClientId,
                 ux_mode: 'redirect',
                 login_uri: `${CONFIG.apiBase}/auth/google/login`
             });

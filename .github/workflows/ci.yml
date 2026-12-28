@@ -51,9 +51,18 @@ jobs:
           docker run -d --name app -p 8000:8000 -e JWT_SECRET=ci-secret-with-more-than-32-characters humshelf-ci
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/health
           docker exec app sh -c 'deno --version && yt-dlp --version && test "$(id -u)" = 1000'
+      - name: Start like in the README, without settings
+        run: |
+          docker compose up -d --build --wait
+          curl -fsS http://localhost:8080/api/v1/config | grep -q '"setup_required":true'
+          curl -fsS http://localhost:8080/api/v1/auth/register -H 'Content-Type: application/json' \
+            -d '{"username": "me", "password": "ci-password"}'
+          test "$(sudo stat -c %a data/db/secret.key)" = 600
+        env:
+          HUMSHELF_PORT: "8080"
       - name: Logs
         if: always()
-        run: docker logs app
+        run: docker logs app; docker compose logs
 
   mobile:
     runs-on: ubuntu-latest

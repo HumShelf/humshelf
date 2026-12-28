@@ -6,15 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HumShelf Dashboard</title>
     <!-- Inter font -->
-    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.14.0">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.15.0">
     <link rel="icon" type="image/png" href="/static/assets/favicon.png">
     <link rel="apple-touch-icon" href="/static/assets/favicon.png">
-    <!-- Google Identity Services -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <!-- Lucide icons 1.96.0, unchanged except for the removed source map link (a newer release can drop icons) -->
-    <script src="/static/vendor/lucide.min.js?v=2.14.0"></script>
+    <script src="/static/vendor/lucide.min.js?v=2.15.0"></script>
     <!-- Custom Style -->
-    <link rel="stylesheet" href="/static/style.css?v=2.14.0">
+    <link rel="stylesheet" href="/static/style.css?v=2.15.0">
 </head>
 
 <body>
@@ -24,11 +22,12 @@
                 <div class="logo" style="justify-content: center; margin-bottom: 32px;">
                     <i data-lucide="music"></i> HumShelf
                 </div>
-                <h2>Welcome Back</h2>
-                <p style="color: var(--text-muted); margin-bottom: 32px;">Login to access your premium music sanctuary
-                </p>
-                <div id="google-login-btn"></div>
-                <div style="margin: 20px 0; color: var(--text-muted);">or</div>
+                <h2 id="auth-title">Welcome back</h2>
+                <p id="auth-text" style="color: var(--text-muted); margin-bottom: 32px;">Log in to listen to your music</p>
+                <div id="google-login" hidden>
+                    <div id="google-login-btn"></div>
+                    <div style="margin: 20px 0; color: var(--text-muted);">or</div>
+                </div>
                 <form id="login-form" method="post" style="display: flex; flex-direction: column; gap: 16px;">
                     <input type="text" id="username" name="username" placeholder="Username" class="search-input"
                         autocomplete="username" required
@@ -36,7 +35,7 @@
                     <input type="password" id="password" name="password" placeholder="Password" class="search-input"
                         autocomplete="current-password" required
                         style="padding-left: 20px;">
-                    <button type="submit" class="btn-primary">Login</button>
+                    <button type="submit" class="btn-primary">Log in</button>
                 </form>
             </div>
         </div>
@@ -99,7 +98,7 @@
                     <button id="btn-logout" class="btn-footer" type="button" data-action="logout" title="Log out" hidden>
                         <i data-lucide="log-out" style="width: 12px; height: 12px;"></i> <span>Log out</span>
                     </button>
-                    <span>v2.14.0</span>
+                    <span>v2.15.0</span>
                 </div>
             </aside>
 
@@ -286,10 +285,10 @@
     <div id="toast" class="toast-container">Link copied!</div>
     <audio id="main-audio" preload="auto"></audio>
     <!-- App Logic -->
-    <script src="/static/api.js?v=2.14.0"></script>
-    <script src="/static/ui.js?v=2.14.0"></script>
-    <script src="/static/player.js?v=2.14.0"></script>
-    <script src="/static/main.js?v=2.14.0"></script>
+    <script src="/static/api.js?v=2.15.0"></script>
+    <script src="/static/ui.js?v=2.15.0"></script>
+    <script src="/static/player.js?v=2.15.0"></script>
+    <script src="/static/main.js?v=2.15.0"></script>
 </body>
 
 </html>

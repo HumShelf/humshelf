@@ -74,61 +74,31 @@ exported JSON by mistake — try again.
 
 ## Step 2 — Copy the file to the Pi
 
-From your workstation (adjust source path / user / host):
-
-```powershell
-# Windows (PowerShell)
-scp cookies.txt user@raspberrypi:/opt/humshelf/cookies.txt
-```
+Put the file into the `db` folder of HumShelf (`<MUSIC_PATH>/db`, or `data/db` if `MUSIC_PATH` is not set):
 
 ```bash
-# macOS / Linux
-scp cookies.txt user@raspberrypi:/opt/humshelf/cookies.txt
+scp cookies.txt user@raspberrypi:/srv/humshelf/db/cookies.txt
 ```
 
-On the Pi, lock the file down to your user only:
+HumShelf gives itself access to this folder at each start. On the Pi, keep other users out:
 
 ```bash
-cd /opt/humshelf
-chmod 600 cookies.txt
-ls -l cookies.txt
+sudo chmod 600 /srv/humshelf/db/cookies.txt
 ```
 
-`600` (owner read/write only) keeps the session cookies out of reach of other
-local users. The container can still read it because it mounts the host file
-directly (see Step 3).
+yt-dlp updates the file, so it must stay writable.
 
 ---
 
-## Step 3 — Mount the file into the backend container
-
-Edit `docker-compose.yml` and add **one line** under `backend.volumes:`:
-
-```yaml
-services:
-  backend:
-    volumes:
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/library:/app/library
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/cache:/app/cache
-      - ${MUSIC_HOST_ROOT:-${MUSIC_PATH}}/db:/app/db
-      - ./backend/app:/app/app
-      - ./cookies.txt:/app/cookies.txt:ro   # <-- add this
-```
-
-The `:ro` suffix mounts the file read-only so the container cannot rewrite it.
-
----
-
-## Step 4 — Point the backend at the file via `.env`
+## Step 3 — Point the backend at the file via `.env`
 
 Edit `/opt/humshelf/.env` and add (or uncomment):
 
 ```env
-YTDLP_COOKIES_FILE=/app/cookies.txt
+YTDLP_COOKIES_FILE=/app/db/cookies.txt
 ```
 
-> **Important**: this is the path **inside the container**, not on the host —
-> the compose volume mount maps the two.
+> **Important**: this is the path **inside the container**, not on the host.
 
 ### Player clients
 
@@ -143,7 +113,7 @@ audio-only formats and yielded only the combined video + audio format 18.
 
 ---
 
-## Step 5 — Recreate the backend
+## Step 4 — Recreate the backend
 
 Only compose config + env changed, so no rebuild is needed:
 
@@ -157,8 +127,8 @@ docker compose up -d --force-recreate backend
 **1. The file is visible inside the container:**
 
 ```bash
-docker compose exec backend ls -l /app/cookies.txt
-docker compose exec backend head -1 /app/cookies.txt
+docker compose exec backend ls -l /app/db/cookies.txt
+docker compose exec backend head -1 /app/db/cookies.txt
 ```
 
 Expected from the second command:
@@ -176,7 +146,7 @@ docker compose exec backend printenv YTDLP_COOKIES_FILE
 Expected:
 
 ```
-/app/cookies.txt
+/app/db/cookies.txt
 ```
 
 **3. Trigger a resolve and read the timing.**
@@ -214,11 +184,10 @@ warming up once per resolve and is fine.
 
   ```bash
   # Re-export cookies.txt in the browser, then:
-  scp cookies.txt user@raspberrypi:/opt/humshelf/cookies.txt
+  scp cookies.txt user@raspberrypi:/srv/humshelf/db/cookies.txt
   ssh user@raspberrypi
   cd /opt/humshelf
-  chmod 600 cookies.txt
-  docker compose restart backend
+  docker compose up -d --force-recreate
   ```
 
   No compose / env edits needed — the container re-reads the file at resolve

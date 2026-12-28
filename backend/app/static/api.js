@@ -160,6 +160,13 @@ const API = {
     }),
 
     // Plain fetch: a 401 here means wrong credentials, so it must not trigger a token refresh.
+    /** Create an account. Works for the first one, or if the server allows registration. */
+    register: (username, password) => fetch(`${CONFIG.apiBase}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+    }),
+
     login: (username, password) => fetch(`${CONFIG.apiBase}/auth/token`, {
         method: 'POST',
         body: new URLSearchParams({ username, password }),

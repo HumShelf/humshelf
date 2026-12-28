@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import os
 import random
 import re
 import shlex
@@ -286,6 +287,12 @@ _ydl_lock = threading.Lock()
 _ydl_instance: Any | None = None
 
 
+def _cookies_file() -> Optional[str]:
+    """Return the cookies file, if it exists. yt-dlp would create a missing one, or fail where it may not write."""
+    path = (settings.YTDLP_COOKIES_FILE or "").strip()
+    return path if path and os.path.isfile(path) else None
+
+
 def _build_ydl_opts() -> Dict[str, Any]:
     clients = (settings.YTDLP_YOUTUBE_PLAYER_CLIENT or "").strip() or DEFAULT_YOUTUBE_PLAYER_CLIENT
     opts: Dict[str, Any] = {
@@ -300,7 +307,7 @@ def _build_ydl_opts() -> Dict[str, Any]:
         # the resolver log line can break the ~10 s cold-miss into phases.
         "logger": _dispatch_logger,
     }
-    cookies = (settings.YTDLP_COOKIES_FILE or "").strip()
+    cookies = _cookies_file()
     if cookies:
         opts["cookiefile"] = cookies
     # Opportunistically honor common YTDLP_EXTRA_ARGS values that map to YoutubeDL kwargs.

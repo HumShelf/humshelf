@@ -301,8 +301,9 @@ Rules:
 
 - **Local backend**: from `backend/`, with `.venv` active, run `python run.py`
   (or `uvicorn app.main:app --reload`).
-- **Container / Pi**: `docker compose up -d --build`. The `./backend/app` directory is
-  bind-mounted, so most Python changes take effect on `docker compose restart backend`.
+- **Container / Pi**: `docker compose up -d --build`, also after Python and web UI changes. Behind a
+  reverse proxy, `docker-compose.proxy.yml` is added. Publishing a GitHub release publishes the image
+  (`.github/workflows/image.yml`).
 - **Logs** (Pi): `docker compose logs --since 10m backend` or the rotating file at
   `<MUSIC_HOST_ROOT>/db/app.log`.
 - **Windows installer**: `./build-installer.ps1`, then `./backend/packaging/test-installer.ps1`. A tag `vX.Y.Z` makes GitHub

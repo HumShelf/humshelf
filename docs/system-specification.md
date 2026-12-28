@@ -311,7 +311,7 @@ All settings live in `backend/app/config.py` and are populated from the `.env` f
 | `FFMPEG_PATH` | — | Absolute path to ffmpeg; blank resolves from PATH/venv. Standalone bundle points this at its vendored static build. |
 | `LOCAL_PAIRING_PIN` | — | Standalone "Home Remote" pairing PIN. When set (by the desktop launcher's remote mode), enables `POST /auth/pair` for LAN devices; empty disables it. |
 | `DOMAIN` | — | Public hostname; used for OAuth redirect URIs and API base URL. Optional in standalone. |
-| `JWT_SECRET` | — | Signs access and refresh tokens. |
+| `JWT_SECRET` | generated | Signs access and refresh tokens. If not set, a random one is stored as `secret.key` next to the database. |
 | `ALGORITHM` | `HS256` | JWT algorithm. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | 60 | Access token lifetime. |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | 30 | Refresh token lifetime. |
@@ -321,7 +321,7 @@ All settings live in `backend/app/config.py` and are populated from the `.env` f
 | `ALLOWED_EMAILS` | `""` | Comma-separated emails that may join with a Google login while registration is closed. |
 | `LOGIN_MAX_FAILURES` | 10 | Wrong passwords or PINs until a lockout. |
 | `LOGIN_LOCKOUT_SECONDS` | 900 | Length of the lockout. |
-| `TRUSTED_PROXIES` | `""` | Comma-separated addresses or networks whose proxy headers are believed. `docker-compose.yml` sets the Docker networks. |
+| `TRUSTED_PROXIES` | `""` | Comma-separated addresses or networks whose proxy headers are believed. `docker-compose.proxy.yml` sets the Docker networks. |
 | `API_DOCS_ENABLED` | `False` | Serve `/docs`, `/redoc` and `/openapi.json`. |
 | `CACHE_MAX_SIZE_GB` | 5 | Size limit of `CACHE_DIR`; 0 = no limit. |
 | `TEMP_MAX_SIZE_GB` | 2 | Size limit of `TEMP_DIR`; 0 = no limit. |
@@ -435,17 +435,13 @@ Key events: `PlayTrackEvent`, `PlayPlaylistEvent`, `PauseTrack`, `ResumeTrack`, 
 
 ## 8. Deployment note (static UI)
 
-The dashboard JavaScript and HTML ship **inside the backend image**. The `backend/app` directory is also bind-mounted as a Docker volume (`./backend/app:/app/app`), so code changes are reflected on disk immediately — but the running `uvicorn` process must be **restarted** to pick up new Python modules and routes:
+The dashboard JavaScript and HTML ship **inside the backend image**, so each change needs a new image:
 
 ```bash
-docker compose restart backend
+docker compose up -d --build
 ```
 
-After changing `backend/app/static/*`, bump the `?v=` cache-buster on `<script>` / `<link>` tags in `index.html` so browsers fetch updated assets. A full image rebuild is only needed when changing `requirements.txt` or the Dockerfile:
-
-```bash
-docker compose build backend && docker compose up -d backend
-```
+After changing `backend/app/static/*`, bump the `?v=` cache-buster on `<script>` / `<link>` tags in `index.html` so browsers fetch updated assets.
 
 See [docker.md](docker.md) for full Compose and Pi/reverse-proxy instructions.
 

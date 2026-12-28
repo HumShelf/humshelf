@@ -1,13 +1,16 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
+from sqlmodel import Session
 
 from app.config import settings
+from app.db import get_session
 from app.public_api import api_v1_base_url
+from app.services.accounts import setup_required
 
 router = APIRouter(prefix="/config", tags=["config"])
 
 
 @router.get("")
-async def get_public_config(request: Request) -> dict:
+def get_public_config(request: Request, session: Session = Depends(get_session)) -> dict:
     """
     Public client configuration (auth + API root). Replaces legacy /auth/config and /system/config.
     """
@@ -19,5 +22,7 @@ async def get_public_config(request: Request) -> dict:
         # render the Google login (oauth), auto-login the local user (local), or show a password form.
         "profile": settings.APP_PROFILE,
         "auth_mode": settings.auth_mode(),
+        # The web UI then offers to create the first account.
+        "setup_required": setup_required(session),
         "youtube_enabled": settings.YOUTUBE_ENABLED,
     }

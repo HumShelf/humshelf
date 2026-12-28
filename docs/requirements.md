@@ -217,7 +217,7 @@ With multiple users, the search gets "smarter":
 
 * **Tunneling:** Optional; `cloudflared` typically runs in **pi-infra**, not in this compose file.
 * **Backend:** FastAPI + SQLAlchemy (SQLite).
-* **Proxy:** Reverse proxy in **pi-infra** (e.g. Caddy) routes public hostnames to **`backend:8000`** on shared Docker network `infra-net`.
+* **Proxy:** Reverse proxy in **pi-infra** (e.g. Caddy) routes public hostnames to **`backend:8000`** on a shared Docker network (`docker-compose.proxy.yml`).
 * **Mobile Auth:** `AppAuth-Android` or Flutter `google_sign_in` for OAuth2 flow.
 
 

@@ -16,6 +16,27 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
+## 2.15.0 - 2026-12-28
+
+### Added
+- Server: create the first account in the browser. An email address is not needed.
+- Server: ready-made Docker images for PCs and the Raspberry Pi (`ghcr.io/humshelf/humshelf`) with each release from now on.
+- Server: `LIBRARY_PATH` uses a music folder that you already have.
+
+### Changed
+- **Server: `docker compose up -d` works without any settings.** `.env`, `cookies.txt` and the network `infra-net` are no longer
+  needed, and port 8000 is open by default.
+  - **Servers behind a reverse proxy in Docker** have to add two lines to `.env` before they update, see
+    [Reverse proxy](docs/docker.md#reverse-proxy).
+  - `cookies.txt` now belongs in the `db` folder, see [YouTube cookies](docs/cookies-configuration.md).
+  - The limit of 2 processor cores is now optional (`CPU_LIMIT=2`).
+- The web page contacts Google only if Google login is configured. Before, it always loaded Google's login script.
+- Server: starting HumShelf no longer changes the owner of files in the music folder.
+
+### Security
+- Server: without `JWT_SECRET`, or with the value from the old `.env.example`, a random secret is created. Before, anyone who
+  knew that example could have logged in as any user of such a server.
+
 ## 2.14.0 - 2026-12-28
 
 ### Changed

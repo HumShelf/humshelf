@@ -23,6 +23,8 @@ DEFAULT_YOUTUBE_PLAYER_CLIENT = "default"
 
 # Container path defaults — applied only when a path is left blank in the server profile.
 _SERVER_DB_DIR = Path("/app/db")
+# Value in the .env.example of older versions. Everybody knows it, so it must not sign logins.
+_EXAMPLE_JWT_SECRET = "your_random_jwt_secret_here"
 _SERVER_PATH_DEFAULTS = {
     "MUSIC_PATH": "/app/library",
     "CACHE_DIR": "/app/cache",
@@ -44,8 +46,8 @@ class Settings(BaseSettings):
 
     # Public domain of this server, e.g. music.example.com. Blank = not reachable from the internet.
     DOMAIN: str = ""
-    # OAuth / JWT are required in the server profile but optional in standalone, where a
-    # local single-user account is auto-provisioned and JWT_SECRET is generated on first run.
+    # Google login is optional. JWT_SECRET is generated on the first run and stored next to the database. The desktop
+    # app (standalone) also creates its single local account by itself.
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
     GOOGLE_REDIRECT_URI: str = ""
@@ -193,6 +195,13 @@ class Settings(BaseSettings):
         for key, default in _SERVER_PATH_DEFAULTS.items():
             if not getattr(self, key):
                 setattr(self, key, default)
+        if self.JWT_SECRET in ("", _EXAMPLE_JWT_SECRET):
+            self.JWT_SECRET = self._load_or_create_local_secret(self._database_folder())
+
+    def _database_folder(self) -> Path:
+        """Return the folder of the SQLite database, which is kept when a container is replaced."""
+        prefix = "sqlite:///"
+        return Path(self.DATABASE_URL[len(prefix):]).parent if self.DATABASE_URL.startswith(prefix) else _SERVER_DB_DIR
 
     def _configure_standalone(self) -> None:
         """Compute OS user-data paths, create them, and provision a persistent local secret."""
@@ -227,10 +236,10 @@ class Settings(BaseSettings):
 
     @staticmethod
     def _load_or_create_local_secret(data_dir: Path) -> str:
-        """Read a persisted local JWT secret, or generate and store one on first run.
+        """Read a persisted JWT secret, or generate and store one on first run.
 
-        Persisting the secret keeps standalone access/refresh tokens valid across restarts.
-        Falls back to an ephemeral secret if the data dir is not writable.
+        Persisting the secret keeps access/refresh tokens valid across restarts.
+        Falls back to an ephemeral secret if the folder is not writable.
         """
         key_file = data_dir / "secret.key"
         try:
@@ -245,19 +254,14 @@ class Settings(BaseSettings):
             except OSError:
                 pass  # best-effort on platforms without POSIX perms
             return secret
-        except OSError:
+        except OSError as exc:
+            warnings.warn(f"JWT_SECRET cannot be stored, so logins end with each restart: {exc}", stacklevel=2)
             return secrets.token_hex(32)
 
     def _check_jwt_secret(self) -> None:
-        """Warn on a missing/weak JWT secret without crashing (standalone generates one)."""
-        value = self.JWT_SECRET or ""
-        if not value:
-            warnings.warn(
-                "JWT_SECRET is not set — required for the server profile. Generate one with "
-                "`python -c \"import secrets; print(secrets.token_hex(32))\"`",
-                stacklevel=2,
-            )
-        elif len(value) < 32:
+        """Warn on a weak JWT secret without crashing. A missing one was generated."""
+        value = self.JWT_SECRET
+        if len(value) < 32:
             warnings.warn(
                 f"JWT_SECRET is only {len(value)} characters — use at least 32 random characters "
                 "in production (e.g. `python -c \"import secrets; print(secrets.token_hex(32))\"`)",

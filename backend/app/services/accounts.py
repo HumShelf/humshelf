@@ -83,6 +83,11 @@ def check_password_registration(session: Session) -> None:
         raise HTTPException(status_code=403, detail=_CLOSED)
 
 
+def setup_required(session: Session) -> bool:
+    """True on a new server, until somebody has created the first account."""
+    return not settings.is_standalone() and session.exec(select(User.id).limit(1)).first() is None
+
+
 def user_for_google_login(session: Session, idinfo: Mapping[str, Any]) -> User:
     """
     Return the account for a verified Google ID token, creating it on first login.

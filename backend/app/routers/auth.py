@@ -110,7 +110,8 @@ def register(
     """
     check_password_registration(session)
     _logger.info("Registering new user: %s", body.username)
-    email = str(body.email).lower()
+    # Without an email, a made-up one that no Google account can have.
+    email = str(body.email or f"{body.username}@humshelf.local").lower()
     username_taken = session.exec(select(User).where(User.username == body.username)).first()
     if username_taken or find_user_by_email(session, email):
         raise HTTPException(status_code=400, detail="Username or email already exists")

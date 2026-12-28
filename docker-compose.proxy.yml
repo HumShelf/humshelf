@@ -1,0 +1,18 @@
+# For servers behind a reverse proxy or tunnel that runs in Docker. Add these lines to .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.proxy.yml
+#   PROXY_NETWORK=<Docker network of the proxy>
+# The proxy then reaches HumShelf at http://backend:8000, and no port is open on the server itself.
+services:
+  backend:
+    ports: !reset []
+    environment:
+      # Proxies that may report the address of a client: containers on the Docker networks.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES-172.16.0.0/12,192.168.0.0/16}
+    networks:
+      - default
+      - proxy
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:?Set PROXY_NETWORK in .env to the Docker network of your reverse proxy}
+    external: true

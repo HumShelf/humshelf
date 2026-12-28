@@ -56,3 +56,6 @@ mobile/analysis_output.txt
 mobile/android/key.properties
 *.jks
 *.keystore
+
+# Data of a local docker compose run
+/data/
