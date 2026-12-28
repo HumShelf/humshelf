@@ -9,8 +9,8 @@ desktop window and on your phone. Hum a tune to find a song.
 - Never changes your existing music files.
 - Free software under the [GPL-3.0](LICENSE).
 
-> **Status:** HumShelf is in active development, and there is no ready-made download yet. For now you run it from the source
-> code, as described below.
+> **Status:** HumShelf is in active development. There is a ready-made installer for Windows and an image for Docker. On macOS and
+> Linux, you run it from the source code.
 
 ## Features
 
@@ -22,7 +22,10 @@ desktop window and on your phone. Hum a tune to find a song.
 - **Mobile app** for Android and iOS (built from source), with offline playback.
 - **Playlists, liked songs and several users** on a server.
 
-See the [changelog](CHANGELOG.md) for everything that is new.
+![Searching for an artist and playing a song](backend/app/static/help/find-and-play.webp)
+
+**Help** in the sidebar shows how everything works, with short clips. See the [changelog](CHANGELOG.md) for everything that
+is new.
 
 ## Install
 

@@ -16,6 +16,20 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
+## 2.16.0 - 2026-12-28
+
+### Added
+- **Help** in the sidebar explains HumShelf step by step, with short clips. They are part of the app and need no internet.
+
+### Changed
+- The links at the bottom of the sidebar are larger and easier to read.
+- **Create Playlist** opens a HumShelf window instead of the browser's own one.
+
+### Fixed
+- Hum to search never found songs in your own library, because the dash in "Artist - Title" had to match too. Typing a search
+  like that works now as well.
+- The buttons that remove a song from the queue fit the dark design.
+
 ## 2.15.1 - 2026-12-28
 
 ### Added

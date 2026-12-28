@@ -49,6 +49,13 @@ def test_search_ignores_case_and_accents(user_client: TestClient, db: Session) -
     assert _search(user_client, "BJORK joga") == ["bjork"]
 
 
+def test_search_finds_artist_and_title_with_a_dash(user_client: TestClient, db: Session) -> None:
+    """Hum to search looks for "Artist - Title"."""
+    _add(db, "orbit", "Slow Orbit", "Mira Solane")
+    for query in ("Mira Solane - Slow Orbit", "slow orbit – mira", "Mira & Orbit"):
+        assert _search(user_client, query) == ["orbit"], query
+
+
 def test_search_treats_wildcards_as_text(user_client: TestClient, db: Session) -> None:
     _add(db, "percent", "100% Pure")
     _add(db, "under", "snake_case")

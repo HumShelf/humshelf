@@ -25,9 +25,12 @@ def like_patterns(query: str) -> list[str]:
     r"""
     Return one LIKE pattern per word of a query, for use with ``ESCAPE '\'``.
 
+    Signs that stand alone are skipped, so that "Artist - Title" finds the song. A query of only signs is used as it is.
+
     Args:
         query: What the user typed.
     """
     words = build_search_text(query).split()
+    words = [word for word in words if any(char.isalnum() for char in word)] or words
     escaped = [w.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") for w in words]
     return [f"%{word}%" for word in escaped]

@@ -80,17 +80,28 @@ def test_policy_allows_google_login_button() -> None:
         assert "https://accounts.google.com" in directives[name]
 
 
-@pytest.mark.parametrize("name", ["index.html", "api.js", "ui.js", "player.js", "main.js"])
+@pytest.mark.parametrize("name", ["index.html", "api.js", "ui.js", "help.js", "player.js", "main.js"])
 def test_no_inline_event_handlers(name: str) -> None:
     """Inline handlers would be blocked by the policy; use data-action (see ui.js) instead."""
     assert not _INLINE_HANDLER.search((_STATIC / name).read_text(encoding="utf-8"))
 
 
 def test_every_action_in_the_markup_exists() -> None:
-    sources = {n: (_STATIC / n).read_text(encoding="utf-8") for n in ("index.html", "ui.js", "main.js")}
+    sources = {n: (_STATIC / n).read_text(encoding="utf-8") for n in ("index.html", "ui.js", "help.js", "main.js")}
     used = set(re.findall(r'data-action="([a-z-]+)"', "".join(sources.values())))
     defined = set(re.findall(r"^    '([a-z-]+)': \(", sources["ui.js"], re.MULTILINE))
     assert used and used == defined
+
+
+def test_every_help_topic_has_its_clip() -> None:
+    topics = re.findall(r"^        id: '([a-z-]+)'", (_STATIC / "help.js").read_text(encoding="utf-8"), re.MULTILINE)
+    files = {f"{topic}{kind}.webp" for topic in topics for kind in ("", "-still")}
+    assert len(topics) == 8
+    assert {path.name for path in (_STATIC / "help").iterdir()} == files
+    client = TestClient(app)
+    for name in files:
+        response = client.get(f"/static/help/{name}")
+        assert (response.status_code, response.headers["content-type"]) == (200, "image/webp")
 
 
 def test_api_documentation_and_errors_are_not_public(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.15.1");
+console.log("HumShelf v2.16.0");
 
 const state = {
     user: null,
@@ -391,6 +391,7 @@ const initApp = async () => {
         event.preventDefault();
         MUSIC_FOLDER.save(MUSIC_FOLDER.el('path').value);
     });
+    document.getElementById('new-playlist-form').addEventListener('submit', submitNewPlaylist);
     YOUTUBE.box().addEventListener('change', YOUTUBE.change);
     if (state.user && CONFIG.profile === 'standalone') {
         MUSIC_FOLDER.init().catch((err) => console.error('[App] Music folder check failed:', err));
@@ -798,15 +799,23 @@ const openSharedTrack = async () => {
     }
 };
 
-window.createNewPlaylist = async () => {
+window.createNewPlaylist = () => {
     if (!state.user) {
         UI.showToast("Please login to create playlists!");
         document.getElementById('auth-modal').style.display = 'flex';
         return;
     }
 
-    const name = prompt("Enter playlist name:");
-    if (!name || name.trim() === "") return;
+    document.getElementById('new-playlist-form').reset();
+    document.getElementById('new-playlist-modal').style.display = 'flex';
+    document.getElementById('new-playlist-name').focus();
+};
+
+const submitNewPlaylist = async (event) => {
+    event.preventDefault();
+    const name = document.getElementById('new-playlist-name').value.trim();
+    if (!name) return;
+    document.getElementById('new-playlist-modal').style.display = 'none';
 
     try {
         const res = await API.createPlaylist(name);
