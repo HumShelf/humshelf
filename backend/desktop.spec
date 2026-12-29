@@ -88,6 +88,7 @@ exe = EXE(
     upx=False,
     console=False,  # messages go to logs/start.log in the data folder (see app/desktop.py)
     icon=os.path.join("..", "build", "humshelf.ico"),
+    manifest=os.path.join("packaging", "HumShelf.manifest"),  # sharp on every monitor
 )
 
 coll = COLLECT(
