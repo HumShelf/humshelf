@@ -16,7 +16,7 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
-## 2.18.3 - unreleased
+## 2.18.3 - 2026-12-29
 
 ### Changed
 - The label "Cached" is now called **Downloaded**. It appears only on YouTube songs that are already stored, and no longer on your
