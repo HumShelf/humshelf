@@ -16,7 +16,7 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
-## 2.18.2 - unreleased
+## 2.18.2 - 2026-12-29
 
 ### Changed
 - The AI radio button appears only if a Groq API key is set. Without one, the music stops at the end of a list instead of showing
