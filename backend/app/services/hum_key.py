@@ -4,12 +4,13 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from google import genai
-from google.genai import errors, types
-
 from app.config import GEMINI_KEY_FILE, settings
 from app.services import ai_identify
 from app.utils.logger import setup_logger
+
+if settings.hum_search_is_available():
+    from google import genai
+    from google.genai import errors, types
 
 _logger = setup_logger(__name__)
 
@@ -36,6 +37,8 @@ def change(key: Optional[str]) -> None:
     Raises:
         HumKeyError: If the key is wrong or cannot be stored.
     """
+    if not settings.hum_search_is_available():
+        raise HumKeyError("This version of HumShelf has no hum to search")
     if settings.gemini_key_is_fixed():
         raise HumKeyError("This is set by the GEMINI_API_KEY environment variable")
     file = Path(settings.DATA_DIR) / GEMINI_KEY_FILE

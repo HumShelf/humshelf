@@ -364,6 +364,8 @@ const initApp = async () => {
             CONFIG.youtube = sysConfig.youtube_enabled;
             CONFIG.youtubeAvailable = sysConfig.youtube_available;
             document.body.classList.toggle('without-youtube', !sysConfig.youtube_available);
+            CONFIG.humAvailable = sysConfig.hum_search_available;
+            document.body.classList.toggle('without-hum', !sysConfig.hum_search_available);
             CONFIG.setupRequired = sysConfig.setup_required;
             CONFIG.isDesktop = sysConfig.is_desktop;
             CONFIG.humSearch = sysConfig.hum_search_enabled;

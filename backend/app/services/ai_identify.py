@@ -6,11 +6,12 @@ import json
 import re
 import time
 
-from google import genai
-from google.genai import errors, types
-
 from app.config import settings
 from app.utils.logger import setup_logger
+
+if settings.hum_search_is_available():
+    from google import genai
+    from google.genai import errors, types
 
 _logger = setup_logger(__name__)
 

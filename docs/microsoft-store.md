@@ -8,6 +8,7 @@ A package of the desktop app for the Microsoft Store. It is a test so far and ha
 |---|---|---|
 | YouTube | Off, can be turned on | Not included, and not mentioned in the app |
 | FFmpeg, Deno, yt-dlp and its updater | Included | Left out, because only YouTube needs them |
+| Hum to search | With the user's own Gemini key | Not included, and not mentioned in the app. Google's terms do not fit an app for everybody |
 | Database, settings, cache | `%LOCALAPPDATA%\HumShelf`, kept when uninstalling | `%LOCALAPPDATA%\Packages\<package>`, **deleted by Windows when uninstalling** |
 | "Start with an empty HumShelf folder" | `library` in the data folder | `HumShelf` in the user's music folder, so that songs outlast the app |
 | Firewall, for phones | Windows asks | The package brings rules for private networks. In a public one, the phone is blocked and **Settings** shows a hint |
@@ -16,7 +17,7 @@ A package of the desktop app for the Microsoft Store. It is a test so far and ha
 Both versions can be installed next to each other. They do not share their data.
 
 The app finds out by itself which version it is: `app_dirs.store_package()` asks Windows for the package, and
-`settings.youtube_is_available()` looks for yt-dlp.
+`settings.youtube_is_available()` and `settings.hum_search_is_available()` look for the libraries.
 
 ## Build
 
@@ -43,6 +44,5 @@ To remove it with its data: `Get-AppxPackage HumShelf.Test | Remove-AppxPackage`
 - Build with the values from **Product identity** there: `./build-store.ps1 -Name ... -Publisher "CN=..." -PublisherName ...`
 - Enter the address of the [privacy policy](../PRIVACY.md): `https://github.com/HumShelf/humshelf/blob/main/PRIVACY.md`. Update it in
   the same change whenever the app stores or sends something new.
-- State in Partner Center and in the description that hum to search uses generative AI (Store policy 11.16).
 - Explain the `runFullTrust` capability: HumShelf is a desktop program that runs a local web server and reads the music folder.
 - Run the Windows App Certification Kit.

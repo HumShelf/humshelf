@@ -30,6 +30,8 @@ def get_public_config(request: Request, session: Session = Depends(get_session))
         "youtube_enabled": settings.YOUTUBE_ENABLED,
         # True on the computer that runs the desktop app, but not on a phone that is connected to it.
         "is_desktop": settings.is_standalone() and is_local_request(request),
+        # False in the Microsoft Store version: the web UI then does not mention hum to search.
+        "hum_search_available": settings.hum_search_is_available(),
         "hum_search_enabled": bool(settings.GEMINI_API_KEY),
         # A phone in the same network then asks for the PIN.
         "pairing_enabled": settings.pairing_enabled(),

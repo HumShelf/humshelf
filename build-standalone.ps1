@@ -17,7 +17,7 @@
 param(
     # Python that creates the build environment.
     [string]$Python,
-    # Build dist\HumShelf-Store for the Microsoft Store: without YouTube, and so without FFmpeg and Deno.
+    # Build dist\HumShelf-Store for the Microsoft Store: without YouTube (and so without FFmpeg and Deno) and without hum to search.
     [switch]$Store
 )
 
@@ -90,7 +90,7 @@ if (-not $Store) {
 $icon = Join-Path $repo "build\humshelf.ico"
 Invoke-Python @("-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGBA').save(sys.argv[2])",
     (Join-Path $repo "icon.png"), $icon)
-if ($Store) { $licenses = @("--without", "yt-dlp", "yt-dlp-ejs", "ytmusicapi") }
+if ($Store) { $licenses = @("--without", "yt-dlp", "yt-dlp-ejs", "ytmusicapi", "google-genai") }
 else { $licenses = @("--ffmpeg-license", (Join-Path $vendor "ffmpeg\LICENSE")) }
 Invoke-Python (@((Join-Path $backend "packaging\third_party.py"), (Join-Path $repo "build\THIRD-PARTY.txt")) + $licenses)
 

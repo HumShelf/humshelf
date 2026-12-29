@@ -308,7 +308,7 @@ Rules:
   `<MUSIC_HOST_ROOT>/db/app.log`.
 - **Help clips**: after a visible change to a feature that the Help window shows, run
   `python tools/help_clips/record.py <clip>` again. The texts are in `backend/app/static/help.js`.
-- **Microsoft Store package**: `./build-store.ps1`, without YouTube. See [docs/microsoft-store.md](docs/microsoft-store.md). Code that
+- **Microsoft Store package**: `./build-store.ps1`, without YouTube and hum to search. See [docs/microsoft-store.md](docs/microsoft-store.md). Code that
   needs yt-dlp or ytmusicapi must import them inside functions, because this version does not have them.
 - **Windows installer**: `./build-installer.ps1`, then `./backend/packaging/test-installer.ps1`. A tag `vX.Y.Z` makes GitHub
   build both and create a draft release (`.github/workflows/installer.yml`).

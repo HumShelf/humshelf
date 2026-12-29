@@ -16,13 +16,15 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
-## 2.18.1 - unreleased
+## 2.18.1 - 2026-12-29
 
 ### Added
 - A [privacy policy](PRIVACY.md): what HumShelf stores, and which optional features contact other companies.
 
 ### Changed
 - Desktop app: **Settings** says what Google may do with your hum to search recordings if your key is a free one.
+- The Microsoft Store package comes without hum to search, because Google's terms do not fit an app for everybody. The installer and
+  Docker versions keep it.
 
 ### Fixed
 - Android app: a hum to search recording that you cancel is deleted from the phone. Before, it stayed in the temporary files.

@@ -1522,6 +1522,7 @@ body {
 }
 
 /* Microsoft Store version */
-.without-youtube .about-youtube {
+.without-youtube .about-youtube,
+.without-hum .about-hum {
     display: none;
 }

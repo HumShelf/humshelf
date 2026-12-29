@@ -46,7 +46,7 @@ const HELP_TOPICS = [
         ],
     },
     {
-        id: 'hum', icon: 'mic', title: 'Hum to search',
+        id: 'hum', icon: 'mic', title: 'Hum to search', when: () => CONFIG.humAvailable,
         steps: [
             'Click the microphone in the search box, and allow HumShelf to use it.',
             'Hum or sing the melody for ten seconds.',

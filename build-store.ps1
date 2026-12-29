@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   This version of HumShelf plays only the user's own music: it is built without the parts for YouTube, and without
-  FFmpeg, Deno and the yt-dlp updater, which only YouTube needs.
+  FFmpeg, Deno and the yt-dlp updater, which only YouTube needs. Hum to search is left out too, because of Google's terms.
 
   The package is not signed, because the Store signs it. To try it on this PC, turn on Developer Mode in the Windows
   settings and register the folder that the package is made of:

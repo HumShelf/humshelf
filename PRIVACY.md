@@ -33,7 +33,7 @@ Microsoft Store version. With Docker, it is the `data` folder next to `docker-co
 
 ### Hum to search: Google
 
-Works only after a key for Google Gemini has been entered. HumShelf uses the microphone only when you click the microphone button,
+Not part of the Microsoft Store version. In the others, it works only after a key for Google Gemini has been entered. HumShelf uses the microphone only when you click the microphone button,
 for ten seconds, and Windows or your browser asks for permission first.
 
 - **Sent to Google:** the recording, a fixed instruction to recognize the melody, and the key. Google also sees your internet

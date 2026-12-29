@@ -13,6 +13,7 @@ import os
 
 # The Microsoft Store version plays only the user's own music (build-standalone.ps1 -Store).
 STORE = os.environ.get("HUMSHELF_STORE") == "1"
+_GEMINI = "google.genai"  # hum to search
 _YOUTUBE = ("yt_dlp", "yt_dlp_ejs", "ytmusicapi")  # yt_dlp_ejs: scripts that Deno runs for YouTube
 
 from PyInstaller.utils.hooks import collect_all, collect_submodules
@@ -26,7 +27,7 @@ hiddenimports: list = []
 for _pkg in (
     *(() if STORE else _YOUTUBE),
     "uvicorn",
-    "google.genai",
+    *(() if STORE else (_GEMINI,)),
     "google.auth",
     "email_validator",
     "bcrypt",
@@ -69,7 +70,7 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=["tkinter", "matplotlib", "PySide6", "PyQt5"]
-    + ([*_YOUTUBE, "app.standalone.ytdlp_updater"] if STORE else []),
+    + ([*_YOUTUBE, _GEMINI, "app.standalone.ytdlp_updater"] if STORE else []),
     noarchive=False,
 )
 

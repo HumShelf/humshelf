@@ -244,6 +244,8 @@ class Settings(BaseSettings):
         self._gemini_key_fixed = bool(self.GEMINI_API_KEY)
         if not self._gemini_key_fixed:
             self.GEMINI_API_KEY = self._stored_gemini_key(data_dir)
+        if not self.hum_search_is_available():
+            self.GEMINI_API_KEY = None
         if not self.CACHE_DIR:
             self.CACHE_DIR = str(cache_dir)
         if not self.TEMP_DIR:
@@ -310,6 +312,14 @@ class Settings(BaseSettings):
     def youtube_is_available() -> bool:
         """False in the Microsoft Store version, which is built without the parts for YouTube."""
         return importlib.util.find_spec("yt_dlp") is not None
+
+    @staticmethod
+    def hum_search_is_available() -> bool:
+        """False in the Microsoft Store version, which is built without Google's library for Gemini."""
+        try:
+            return importlib.util.find_spec("google.genai") is not None
+        except (ImportError, ValueError):
+            return False
 
     def youtube_is_fixed(self) -> bool:
         """True if the environment decides about YouTube, so that the desktop app cannot change it."""

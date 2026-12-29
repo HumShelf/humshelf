@@ -79,7 +79,7 @@ const SETTINGS = {
     },
 
     open: async (section) => {
-        await Promise.all([PHONE.load(), HUM_KEY.load()]);
+        await Promise.all([PHONE.load(), CONFIG.humAvailable && HUM_KEY.load()]);
         document.getElementById('settings-modal').style.display = 'flex';
         if (section === 'hum') HUM_KEY.input().focus();
     },
