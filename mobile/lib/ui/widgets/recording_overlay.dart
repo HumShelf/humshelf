@@ -16,11 +16,15 @@ class RecordingOverlay extends StatefulWidget {
   final void Function(Map<String, dynamic> result) onSuccess;
   final void Function(String message) onError;
 
+  /// Only tests pass one.
+  final AudioRecorder? recorder;
+
   const RecordingOverlay({
     super.key,
     required this.repository,
     required this.onSuccess,
     required this.onError,
+    this.recorder,
   });
 
   @override
@@ -30,17 +34,18 @@ class RecordingOverlay extends StatefulWidget {
 class _RecordingOverlayState extends State<RecordingOverlay> {
   static const _duration = 10;
 
-  final _recorder = AudioRecorder();
+  late final AudioRecorder _recorder = widget.recorder ?? AudioRecorder();
+  late final Future<void> _started;
   _Phase _phase = _Phase.recording;
   int _countdown = _duration;
   Timer? _ticker;
-  bool _cancelled = false;
+  bool _stopped = false;
   String? _filePath;
 
   @override
   void initState() {
     super.initState();
-    _startRecording();
+    _started = _startRecording();
   }
 
   Future<void> _startRecording() async {
@@ -63,6 +68,7 @@ class _RecordingOverlayState extends State<RecordingOverlay> {
       ),
       path: _filePath!,
     );
+    if (!mounted) return; // Closed already, so _release discards the recording.
 
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) async {
       if (!mounted) return;
@@ -75,17 +81,17 @@ class _RecordingOverlayState extends State<RecordingOverlay> {
   }
 
   Future<void> _stopAndIdentify() async {
-    final path = await _recorder.stop();
-    if (_cancelled || !mounted) return;
-
+    _stopped = true;
     setState(() => _phase = _Phase.identifying);
 
     try {
+      final path = await _recorder.stop();
       Uint8List bytes;
       if (path != null) {
         final file = File(path);
         bytes = await file.readAsBytes();
         await file.delete();
+        if (!mounted) return; // Closed meanwhile: send nothing.
       } else {
         throw Exception('Recording failed — no audio captured');
       }
@@ -101,17 +107,22 @@ class _RecordingOverlayState extends State<RecordingOverlay> {
     }
   }
 
-  void _cancel() {
-    _cancelled = true;
-    _ticker?.cancel();
-    _recorder.stop();
-    Navigator.of(context).pop();
+  void _cancel() => Navigator.of(context).pop();
+
+  /// Free the recorder. A recording that was not finished is deleted, however the window was closed.
+  Future<void> _release() async {
+    try {
+      await _started;
+      if (!_stopped) await _recorder.cancel();
+    } finally {
+      await _recorder.dispose();
+    }
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
-    _recorder.dispose();
+    unawaited(_release());
     super.dispose();
   }
 

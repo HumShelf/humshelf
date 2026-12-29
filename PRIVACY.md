@@ -99,8 +99,7 @@ The desktop app can let phones in your network connect. This is off until you tu
 
 It connects only to the HumShelf that you choose. It stores the address and the login in the protected storage of the phone, and the
 songs that you download. For hum to search it records ten seconds, sends them to your HumShelf, which passes them on to Google as
-described above, and deletes them from the phone. If you cancel, the recording can stay in the temporary files of the app until
-Android clears them.
+described above, and deletes them from the phone, also if you cancel.
 
 ## HumShelf on someone else's server
 

@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HumShelf Dashboard</title>
     <!-- Inter font -->
-    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.18.0">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.18.1">
     <link rel="icon" type="image/png" href="/static/assets/favicon.png">
     <link rel="apple-touch-icon" href="/static/assets/favicon.png">
     <!-- Lucide icons 1.96.0, unchanged except for the removed source map link (a newer release can drop icons) -->
-    <script src="/static/vendor/lucide.min.js?v=2.18.0"></script>
+    <script src="/static/vendor/lucide.min.js?v=2.18.1"></script>
     <!-- Custom Style -->
-    <link rel="stylesheet" href="/static/style.css?v=2.18.0">
+    <link rel="stylesheet" href="/static/style.css?v=2.18.1">
 </head>
 
 <body>
@@ -105,7 +105,7 @@
                     <button id="btn-logout" class="btn-footer" type="button" data-action="logout" title="Log out" hidden>
                         <i data-lucide="log-out"></i> <span>Log out</span>
                     </button>
-                    <span id="app-version">v2.18.0</span>
+                    <span id="app-version">v2.18.1</span>
                 </div>
             </aside>
 
@@ -315,8 +315,8 @@
                 <form id="hum-key-form">
                     <p>Google Gemini recognizes the melody. It needs your own key:
                         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">create one at
-                            Google</a>, copy it and paste it here. Google's terms and limits apply, and your recordings are
-                        sent to Google.</p>
+                            Google</a>, copy it and paste it here. Google's terms and limits apply. You have to be at least
+                        18 years old.</p>
                     <div class="music-folder-row">
                         <input type="password" id="hum-key" class="search-input" placeholder="Google Gemini API key"
                             aria-label="Google Gemini API key" autocomplete="off" spellcheck="false" maxlength="256" required>
@@ -324,12 +324,15 @@
                     </div>
                 </form>
                 <div id="hum-key-ready" hidden>
-                    <p>Ready. Click the microphone in the search box and hum for ten seconds. Your recordings are sent to
-                        Google.</p>
+                    <p>Ready. Click the microphone in the search box and hum for ten seconds.</p>
                     <button type="button" id="hum-key-remove" class="btn-link" data-action="remove-hum-key">Remove the
                         key</button>
                 </div>
                 <p id="hum-key-error" class="music-folder-error" role="alert"></p>
+                <p>Your recordings are sent to Google. With a free key, Google may use them to improve its products, and people
+                    may listen to them, so say nothing private while recording. To stop this, remove the key.
+                    <a href="https://github.com/HumShelf/humshelf/blob/main/PRIVACY.md" target="_blank"
+                        rel="noopener noreferrer">Privacy policy</a></p>
             </section>
         </div>
     </div>
@@ -381,12 +384,12 @@
     <div id="toast" class="toast-container">Link copied!</div>
     <audio id="main-audio" preload="auto"></audio>
     <!-- App Logic -->
-    <script src="/static/api.js?v=2.18.0"></script>
-    <script src="/static/ui.js?v=2.18.0"></script>
-    <script src="/static/settings.js?v=2.18.0"></script>
-    <script src="/static/help.js?v=2.18.0"></script>
-    <script src="/static/player.js?v=2.18.0"></script>
-    <script src="/static/main.js?v=2.18.0"></script>
+    <script src="/static/api.js?v=2.18.1"></script>
+    <script src="/static/ui.js?v=2.18.1"></script>
+    <script src="/static/settings.js?v=2.18.1"></script>
+    <script src="/static/help.js?v=2.18.1"></script>
+    <script src="/static/player.js?v=2.18.1"></script>
+    <script src="/static/main.js?v=2.18.1"></script>
 </body>
 
 </html>
