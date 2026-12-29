@@ -192,15 +192,20 @@ const UI = {
             rememberLikeState(track);
             const isLiked = state.likedTrackIds.has(id);
 
-            const sourceIcon = track.source_type === 'local' ? 'hard-drive' : 'cloud';
+            const isOwnFile = track.source_type === 'local';
+            const sourceIcon = isOwnFile ? 'hard-drive' : 'cloud';
+            const sourceTitle = isOwnFile ? 'Your own file' : 'From YouTube';
             // The user's own files are always there, so only YouTube songs get the label.
-            const cacheBadge = track.is_cached && track.source_type !== 'local' ? `<span class="badge-cached" title="Cached on SSD"><i data-lucide="check-circle" style="width: 10px; height: 10px;"></i> Cached</span>` : "";
+            const storedOn = SETTINGS.available() ? 'on this computer' : 'on the server';
+            const cacheBadge = track.is_cached && !isOwnFile
+                ? `<span class="badge-cached" title="Stored ${storedOn}, plays without YouTube"><i data-lucide="check-circle" style="width: 10px; height: 10px;"></i> Downloaded</span>`
+                : "";
 
             return `
                 <div class="track-card animate-fade" data-track-id="${escapeHtml(id)}">
                     <div class="card-image-container" data-action="play-track">
                         <img src="${escapeHtml(thumbnailUrl(track))}" class="track-image">
-                        <div class="source-indicator" title="Source: ${escapeHtml(track.source_type)}">
+                        <div class="source-indicator" title="${sourceTitle}">
                             <i data-lucide="${sourceIcon}"></i>
                         </div>
                         ${cacheBadge}

@@ -29,7 +29,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 - **Matching:** Every word of the query must occur in the title, artist or album. Case, accents and the order of words do not matter (`utils/search_text.py`).
 - **Pagination:** `offset` and `limit` (default page size in the web UI is 20).
 - **Source indicators (web):** Local tracks show a "hard drive" style icon; YouTube-sourced rows show a "cloud" style icon.
-- **Cached badge:** YouTube-origin tracks that are stored on server disk (`is_cached`) can be labeled as cached in the UI.
+- **Downloaded badge (web):** Only YouTube-origin tracks that are stored on server disk (`is_cached`) are labeled "Downloaded".
 
 **Search route:** `GET /api/v1/tracks/search?q=...&offset=&limit=`.
 

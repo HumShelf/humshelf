@@ -19,7 +19,9 @@ this repository, which starts at version 2.10.0.
 ## 2.18.3 - unreleased
 
 ### Changed
-- Your own files no longer have the label "Cached". It now appears only on YouTube songs that are stored on your computer.
+- The label "Cached" is now called **Downloaded**. It appears only on YouTube songs that are already stored, and no longer on your
+  own files.
+- Clearer tooltips on the covers, and **Help > Find and play** explains the icons.
 - The end of a list is empty instead of asking "End of the road?". **Load more** appears only if there are more songs.
 - The search field no longer mentions podcasts.
 

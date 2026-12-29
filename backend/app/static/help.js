@@ -21,6 +21,9 @@ const HELP_TOPICS = [
             'Click a cover to play the song.',
             'Use the bar at the bottom to pause, skip, repeat or change the volume.',
         ],
+        note: 'The icon on a cover shows where a song comes from. A hard drive is your own file<span class="about-youtube">, a '
+            + 'cloud is YouTube. <strong>Downloaded</strong> means that a YouTube song is already stored and plays without '
+            + 'YouTube</span>.',
     },
     {
         id: 'playlists', icon: 'list-music', title: 'Make a playlist',
