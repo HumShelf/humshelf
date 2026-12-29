@@ -130,5 +130,8 @@ If HumShelf starts to handle data differently, this page changes with that versi
 
 ## Contact
 
-HumShelf is a free, open source project. Please ask questions about privacy, or report an unsuitable answer of an AI feature, on
-[GitHub](https://github.com/HumShelf/humshelf/issues). Everybody can read what you write there, so leave out anything private.
+HumShelf is a free, open source project. For questions about privacy, or to report an unsuitable answer of an AI feature, write to
+[humshelf@gmail.com](mailto:humshelf@gmail.com). We use your message and your address only to answer you. The mailbox is at Google.
+
+You can also open an issue on [GitHub](https://github.com/HumShelf/humshelf/issues). Everybody can read it, so leave out anything
+private.
