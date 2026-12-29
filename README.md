@@ -128,6 +128,11 @@ Do not open port 8000 to the internet. Use a [reverse proxy or tunnel with HTTPS
 To contribute, start with [AGENTS.md](AGENTS.md), which describes the code style and the tests. The
 [technical specification](docs/system-specification.md) describes the API.
 
+## Privacy
+
+HumShelf keeps your music and your data on your computer, and sends us nothing. The [privacy policy](PRIVACY.md) lists what it stores
+and which optional features contact other companies.
+
 ## YouTube and your responsibility
 
 HumShelf can play and save tracks from YouTube. This is **off by default**, and HumShelf does not contact YouTube until you

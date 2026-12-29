@@ -341,6 +341,7 @@ Rules:
 10. Prefer **low-CPU, low-memory** designs — the production target is a Raspberry Pi 5.
 11. Keep `README.md` and this file consistent when conventions or structure change.
 12. Record every user-visible change in `CHANGELOG.md` (§1.2).
+13. Update `PRIVACY.md` in the same change whenever the app stores something new or contacts another service.
 
 ---
 

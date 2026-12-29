@@ -41,6 +41,8 @@ To remove it with its data: `Get-AppxPackage HumShelf.Test | Remove-AppxPackage`
 
 - Register as an individual developer in Partner Center and reserve the name.
 - Build with the values from **Product identity** there: `./build-store.ps1 -Name ... -Publisher "CN=..." -PublisherName ...`
-- Publish a privacy policy. The app sends recordings to Google if hum to search is used, and song names to Groq if AI radio is.
+- Enter the address of the [privacy policy](../PRIVACY.md): `https://github.com/HumShelf/humshelf/blob/main/PRIVACY.md`. Update it in
+  the same change whenever the app stores or sends something new.
+- State in Partner Center and in the description that hum to search uses generative AI (Store policy 11.16).
 - Explain the `runFullTrust` capability: HumShelf is a desktop program that runs a local web server and reads the music folder.
 - Run the Windows App Certification Kit.
