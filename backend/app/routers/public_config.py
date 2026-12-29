@@ -33,6 +33,8 @@ def get_public_config(request: Request, session: Session = Depends(get_session))
         # False in the Microsoft Store version: the web UI then does not mention hum to search.
         "hum_search_available": settings.hum_search_is_available(),
         "hum_search_enabled": bool(settings.GEMINI_API_KEY),
+        # Without a key, the web UI does not offer AI radio, and stops at the end of a list.
+        "ai_radio_enabled": bool(settings.GROQ_API_KEY),
         # A phone in the same network then asks for the PIN.
         "pairing_enabled": settings.pairing_enabled(),
     }

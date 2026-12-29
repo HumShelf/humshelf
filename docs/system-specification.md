@@ -117,7 +117,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 
 | Endpoint | Method | Auth | Description |
 | :------- | :----- | :--- | :---------- |
-| `/api/v1/config` | GET | — | Public client settings (Google client ID, API base URL, version, plus `profile`, `auth_mode`, `is_desktop` and `pairing_enabled` for the web UI's login flow, `hum_search_enabled`, `youtube_enabled` and `youtube_available`). |
+| `/api/v1/config` | GET | — | Public client settings (Google client ID, API base URL, version, plus `profile`, `auth_mode`, `is_desktop` and `pairing_enabled` for the web UI's login flow, `hum_search_enabled`, `ai_radio_enabled`, `youtube_enabled` and `youtube_available`). |
 
 ### Tracks & playback
 
@@ -349,7 +349,7 @@ All settings live in `backend/app/config.py` and are populated from the `.env` f
 | `YTDLP_RESOLVED_URL_TTL_SEC` | 18000 | In-memory resolver cache TTL (5 hours). |
 | `PREFETCH_ENABLED` | `True` | Enable next-track cache warming. |
 | `PREFETCH_MAX_CONCURRENT` | 3 | Max simultaneous prefetch tasks. |
-| `GROQ_API_KEY` | — | Groq API key; AI shuffle disabled if unset. |
+| `GROQ_API_KEY` | — | Groq API key. If unset, the web client hides AI shuffle and stops at the end of a list. |
 | `GROQ_MODEL` | `openai/gpt-oss-20b` | Groq model for AI shuffle. |
 | `GEMINI_API_KEY` | — | Google Gemini API key; hum-to-search disabled if unset. In the desktop app the user enters it in Settings, unless this is set. |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model for melody identification. |

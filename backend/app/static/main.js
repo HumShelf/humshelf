@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.18.1");
+console.log("HumShelf v2.18.2");
 
 const state = {
     user: null,
@@ -369,6 +369,8 @@ const initApp = async () => {
             CONFIG.setupRequired = sysConfig.setup_required;
             CONFIG.isDesktop = sysConfig.is_desktop;
             CONFIG.humSearch = sysConfig.hum_search_enabled;
+            CONFIG.aiRadio = sysConfig.ai_radio_enabled;
+            document.body.classList.toggle('with-ai-radio', sysConfig.ai_radio_enabled);
             CONFIG.pairingEnabled = sysConfig.pairing_enabled;
             console.log('[App] System config loaded. Profile:', sysConfig.profile, 'auth:', sysConfig.auth_mode);
         } else {

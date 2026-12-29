@@ -1521,6 +1521,11 @@ body {
     user-select: text;
 }
 
+/* Without a Groq key. The space stays, so that the play button is in the middle. */
+body:not(.with-ai-radio) #btn-ai-shuffle {
+    visibility: hidden;
+}
+
 /* Microsoft Store version */
 .without-youtube .about-youtube,
 .without-hum .about-hum {

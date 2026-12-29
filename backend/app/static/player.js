@@ -378,8 +378,8 @@ window.playNext = () => {
             nextIndex = 0;
         }
         if (nextIndex >= state.currentTracksContext.length) {
-            // End of context — hand off to AI shuffle (Radio Mode, logged-in users only)
-            if (state.user && typeof window.triggerAiShuffle === 'function') {
+            // End of context — hand off to AI shuffle (Radio Mode, logged-in users only, needs a key on the server)
+            if (CONFIG.aiRadio && state.user && typeof window.triggerAiShuffle === 'function') {
                 window.triggerAiShuffle();
             }
             return;
