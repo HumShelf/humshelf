@@ -164,7 +164,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 - `422` — not identified (low confidence or Gemini returned not_found)
 - `413` — audio file too large
 - `415` — unsupported audio format
-- `503` — `GEMINI_API_KEY` not configured
+- `503` — `GEMINI_API_KEY` not configured, Google still overloaded after the retries, or paused for a minute after three failures
 
 ### System (admin only)
 
@@ -264,7 +264,8 @@ Used as the input context for AI shuffle: the endpoint looks up the last N entri
 - `_parse_response(text)` — strips markdown fences, extracts the first JSON object, raises `ValueError` on parse failure.
 - `base_mime(content_type)` — strips codec parameters (`audio/webm;codecs=opus` → `audio/webm`).
 - `ALLOWED_MIME_TYPES` — frozenset of accepted audio MIME types checked before upload.
-- Returns 503 if `GEMINI_API_KEY` is not configured; propagates Gemini SDK exceptions to the router (logged as 502).
+- While Google answers 503 (overloaded), sends the recording again up to `IDENTIFY_BUSY_RETRIES` times, then raises `GeminiBusyError` (503 with a message for the user).
+- Returns 503 if `GEMINI_API_KEY` is not configured; propagates other Gemini SDK exceptions to the router (logged as 502).
 
 ### `services/library_import.py` — Permanent library storage
 
@@ -353,6 +354,8 @@ All settings live in `backend/app/config.py` and are populated from the `.env` f
 | `GEMINI_API_KEY` | — | Google Gemini API key; hum-to-search disabled if unset. In the desktop app the user enters it in Settings, unless this is set. |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model for melody identification. |
 | `IDENTIFY_MIN_CONFIDENCE` | `75` | Minimum Gemini confidence (0–100); lower scores return a not-found error. |
+| `IDENTIFY_BUSY_RETRIES` | `2` | How often a recording is sent again while Google is overloaded. |
+| `IDENTIFY_BUSY_DELAY_SEC` | `1.5` | Seconds before the first retry; doubles each time. |
 | `GOOGLE_CLIENT_ID` | — | Google OAuth client ID. |
 | `GOOGLE_CLIENT_SECRET` | — | Google OAuth client secret. |
 | `DATABASE_URL` | `sqlite:////app/db/humshelf.db` | SQLModel database URL. |

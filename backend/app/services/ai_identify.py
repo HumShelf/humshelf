@@ -7,7 +7,7 @@ import re
 import time
 
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
 from app.config import settings
 from app.utils.logger import setup_logger
@@ -17,6 +17,8 @@ _logger = setup_logger(__name__)
 # Circuit breaker: open after 3 consecutive failures, reset after 60 s.
 _gemini_fail_count = 0
 _gemini_open_until = 0.0
+
+_OVERLOADED = 503
 
 ALLOWED_MIME_TYPES: frozenset[str] = frozenset({
     "audio/wav",
@@ -40,6 +42,10 @@ _PROMPT = (
     'Return ONLY a JSON object: {"artist": "string", "title": "string", "confidence": 0-100}. '
     'If you cannot confidently identify the song, return {"error": "not_found"}.'
 )
+
+
+class GeminiBusyError(Exception):
+    """Google is overloaded; the message is meant for the user."""
 
 
 def forget_failures() -> None:
@@ -85,10 +91,27 @@ def _call_gemini_sync(audio_bytes: bytes, mime_type: str) -> str:
     return response.text
 
 
+async def _call_gemini(audio_bytes: bytes, mime_type: str) -> str:
+    """Call Gemini, and send the same recording again while Google is overloaded, which often takes only seconds."""
+    retries = 0
+    while True:
+        try:
+            return await asyncio.to_thread(_call_gemini_sync, audio_bytes, mime_type)
+        except errors.ServerError as exc:
+            if exc.code != _OVERLOADED:
+                raise
+            if retries >= settings.IDENTIFY_BUSY_RETRIES:
+                raise GeminiBusyError("Google's service is busy right now. Try again in a minute.") from exc
+        delay = settings.IDENTIFY_BUSY_DELAY_SEC * 2**retries
+        retries += 1
+        _logger.warning("ai_identify: overloaded retry=%s delay_sec=%s", retries, delay)
+        await asyncio.sleep(delay)
+
+
 async def identify_melody(audio_bytes: bytes, mime_type: str) -> dict:
     """
     Send audio inline to Gemini and return parsed identification result.
-    Raises RuntimeError if GEMINI_API_KEY is not set or circuit is open.
+    Raises RuntimeError if GEMINI_API_KEY is not set or circuit is open, and GeminiBusyError if Google stays overloaded.
     Any Gemini SDK exception propagates to the caller (logged in the router).
     """
     global _gemini_fail_count, _gemini_open_until  # pylint: disable=global-statement
@@ -97,11 +120,10 @@ async def identify_melody(audio_bytes: bytes, mime_type: str) -> dict:
         raise RuntimeError("GEMINI_API_KEY is not configured")
 
     if time.monotonic() < _gemini_open_until:
-        remaining = _gemini_open_until - time.monotonic()
-        raise RuntimeError(f"Gemini circuit open — retry in {remaining:.0f}s")
+        raise RuntimeError("Hum to search failed several times. Try again in a minute.")
 
     try:
-        raw_text = await asyncio.to_thread(_call_gemini_sync, audio_bytes, mime_type)
+        raw_text = await _call_gemini(audio_bytes, mime_type)
         _gemini_fail_count = 0  # reset on success
     except Exception as exc:
         _gemini_fail_count += 1

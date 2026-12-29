@@ -7,7 +7,7 @@ from app.config import settings
 from app.dependencies import get_current_user
 from app.limiter_ext import limiter
 from app.models import User
-from app.services.ai_identify import ALLOWED_MIME_TYPES, base_mime, identify_melody
+from app.services.ai_identify import ALLOWED_MIME_TYPES, GeminiBusyError, base_mime, identify_melody
 from app.services.ytmusic import search_youtube
 from app.utils.logger import setup_logger
 
@@ -43,8 +43,8 @@ async def identify_track(
 
     try:
         result = await identify_melody(audio_bytes, mime)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc))
+    except (GeminiBusyError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception:
         _logger.exception("identify_melody failed for user %s", current_user.id)
         raise HTTPException(status_code=502, detail="Audio identification service error")

@@ -176,6 +176,9 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     # Minimum confidence score (0-100) to accept a Gemini identification result.
     IDENTIFY_MIN_CONFIDENCE: int = 75
+    # How often to send a recording again while Google is overloaded, and the wait before that, which doubles each time.
+    IDENTIFY_BUSY_RETRIES: int = 2
+    IDENTIFY_BUSY_DELAY_SEC: float = 1.5
 
     # --- Prefetch / warm-cache (Feature 2: zero-latency next-track playback) ---
     PREFETCH_ENABLED: bool = True

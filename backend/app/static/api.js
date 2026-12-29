@@ -239,8 +239,9 @@ const API = {
         }),
 
     // FormData body — do NOT set Content-Type; fetch sets it with the correct boundary.
+    // Longer than usual, because the server tries again while Google is overloaded.
     identify: (formData) =>
-        apiFetch('/ai/identify', { method: 'POST', body: formData }),
+        apiFetch('/ai/identify', { method: 'POST', body: formData, timeout: 60000 }),
 };
 
 // Explicit exports for global scope

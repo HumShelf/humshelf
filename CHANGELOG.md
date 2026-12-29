@@ -23,6 +23,10 @@ this repository, which starts at version 2.10.0.
 - Desktop app: **Settings** says when Windows treats your network as public, where its firewall may block your phone, and how to
   change that.
 
+### Changed
+- Hum to search: if Google's service is overloaded, HumShelf sends the same recording again, up to two more times. If that does
+  not help, it says that Google is busy instead of showing a general error.
+
 ## 2.17.0 - 2026-12-28
 
 ### Added
