@@ -27,6 +27,17 @@ flutter analyze
 flutter test
 ```
 
+## Build with Android Studio
+
+1. Install the **Flutter** plugin (**Settings > Plugins**), which brings the Dart plugin with it.
+2. Open the `mobile` folder with **File > Open**, not the repository and not `mobile/android`.
+3. If it asks for the Flutter SDK, choose its folder in **Settings > Languages & Frameworks > Flutter**. Then click **Pub get** in
+   `pubspec.yaml`.
+4. Choose your phone in the toolbar and click **Run**. How to prepare the phone is described below.
+
+To get a file to install, use **Build > Flutter > Build APK** or the commands below. Android Studio's own **Generate App
+Bundles or APKs** menu is for projects without Flutter.
+
 ## Install on an Android phone (Windows PowerShell)
 
 You need the Android SDK, which comes with Android Studio, and a USB cable that supports data.
