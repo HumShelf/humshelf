@@ -1,5 +1,5 @@
 // main.js - Entry Point
-console.log("HumShelf v2.18.2");
+console.log("HumShelf v2.18.3");
 
 const state = {
     user: null,
@@ -22,6 +22,8 @@ const state = {
 };
 
 const SHARED_TRACK_KEY = 'shared_track_id';
+// These load in parts while scrolling. The other views load everything at once.
+const PAGINATED_VIEWS = ['home', 'recent', 'search'];
 
 // --- Core Logic ---
 const performSearch = async (query, append = false) => {
@@ -70,10 +72,9 @@ const performSearch = async (query, append = false) => {
             return loadHome();
         }
 
-        // Use server-provided X-Has-More header for pagination accuracy;
-        // fall back to tracks.length > 0 for endpoints that don't set it.
+        // The search says whether there is more. The other lists fill every page except the last one.
         const hasMoreHeader = res.headers.get('X-Has-More');
-        state.searchMeta.hasMore = hasMoreHeader !== null ? hasMoreHeader === 'true' : tracks.length > 0;
+        state.searchMeta.hasMore = hasMoreHeader !== null ? hasMoreHeader === 'true' : tracks.length >= state.searchMeta.limit;
 
         let title = append ? null : (state.currentView === 'home' ? null : null);
         UI.renderTracks(tracks, title, append);
@@ -594,8 +595,7 @@ window.loadRecentSongs = async () => {
 window.loadMore = async () => {
     // Liked / playlist / library load full lists in one shot — do not paginate or the
     // append path calls renderTracks(..., null, true) which hides the view header (Play All, etc.).
-    const paginatedViews = ['home', 'recent', 'search'];
-    if (!paginatedViews.includes(state.currentView)) {
+    if (!PAGINATED_VIEWS.includes(state.currentView)) {
         return;
     }
     if (state.searchMeta.query) {
@@ -613,6 +613,7 @@ window.loadLikedSongs = async () => {
     state.currentView = 'liked';
     state.currentPlaylistId = null;
     state.searchMeta.hasMore = false;
+    UI.setLoading(false);
     try {
         const res = await API.getLiked();
         if (res.status === 401) {
@@ -671,6 +672,7 @@ window.loadPlaylist = async (playlistId, name = "Playlist") => {
 window.loadLibrary = async () => {
     state.currentView = 'library';
     state.currentPlaylistId = null;
+    UI.setLoading(false);
     const trackList = document.getElementById('track-list');
     const viewTitle = document.querySelector('#content-view h1');
 

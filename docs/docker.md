@@ -112,7 +112,7 @@ Run these from the project root where `docker-compose.yml` lives (for example `/
      ```
   3. **Verify** the running image serves the new bundle (example: search for a string you added, or the current app version in `main.js`):
      ```bash
-     docker compose exec backend grep -n paginatedViews /app/app/static/main.js
+     docker compose exec backend grep -n PAGINATED_VIEWS /app/app/static/main.js
      ```
      (Adjust `/app/app/static` if your image layout differs; use `docker compose exec backend sh` and `find` if unsure.)
 

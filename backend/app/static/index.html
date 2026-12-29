@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HumShelf Dashboard</title>
     <!-- Inter font -->
-    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.18.2">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css?v=2.18.3">
     <link rel="icon" type="image/png" href="/static/assets/favicon.png">
     <link rel="apple-touch-icon" href="/static/assets/favicon.png">
     <!-- Lucide icons 1.96.0, unchanged except for the removed source map link (a newer release can drop icons) -->
-    <script src="/static/vendor/lucide.min.js?v=2.18.2"></script>
+    <script src="/static/vendor/lucide.min.js?v=2.18.3"></script>
     <!-- Custom Style -->
-    <link rel="stylesheet" href="/static/style.css?v=2.18.2">
+    <link rel="stylesheet" href="/static/style.css?v=2.18.3">
 </head>
 
 <body>
@@ -105,14 +105,14 @@
                     <button id="btn-logout" class="btn-footer" type="button" data-action="logout" title="Log out" hidden>
                         <i data-lucide="log-out"></i> <span>Log out</span>
                     </button>
-                    <span id="app-version">v2.18.2</span>
+                    <span id="app-version">v2.18.3</span>
                 </div>
             </aside>
 
             <main class="main-content">
                 <div class="search-container">
                     <i data-lucide="search" class="search-icon"></i>
-                    <input type="text" id="main-search" placeholder="Search for artists, songs, or podcasts..."
+                    <input type="text" id="main-search" placeholder="Search for songs or artists..."
                         class="search-input">
                     <button id="btn-hum-search" class="search-mic-btn about-hum" title="Hum to search">
                         <i data-lucide="mic"></i>
@@ -130,11 +130,7 @@
                     </div>
                     <div id="infinite-scroll-trigger"
                         style="min-height: 100px; width: 100%; border-top: 1px dashed var(--border-glass); margin-top: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px; gap: 12px; padding: 20px;">
-                        <span>Loading more tracks...</span>
-                        <button class="btn-primary" data-action="load-more"
-                            style="width: auto; padding: 8px 16px; font-size: 13px;">
-                            Try Manual Load
-                        </button>
+                        <span>Loading more songs...</span>
                     </div>
                 </section>
             </main>
@@ -384,12 +380,12 @@
     <div id="toast" class="toast-container">Link copied!</div>
     <audio id="main-audio" preload="auto"></audio>
     <!-- App Logic -->
-    <script src="/static/api.js?v=2.18.2"></script>
-    <script src="/static/ui.js?v=2.18.2"></script>
-    <script src="/static/settings.js?v=2.18.2"></script>
-    <script src="/static/help.js?v=2.18.2"></script>
-    <script src="/static/player.js?v=2.18.2"></script>
-    <script src="/static/main.js?v=2.18.2"></script>
+    <script src="/static/api.js?v=2.18.3"></script>
+    <script src="/static/ui.js?v=2.18.3"></script>
+    <script src="/static/settings.js?v=2.18.3"></script>
+    <script src="/static/help.js?v=2.18.3"></script>
+    <script src="/static/player.js?v=2.18.3"></script>
+    <script src="/static/main.js?v=2.18.3"></script>
 </body>
 
 </html>

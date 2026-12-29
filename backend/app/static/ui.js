@@ -170,7 +170,7 @@ const UI = {
             const query = state.searchMeta && state.searchMeta.query;
             let icon, heading, sub;
             if (view === 'search' && query) {
-                icon = 'search-x'; heading = `No results for &ldquo;${escapeHtml(query)}&rdquo;`; sub = 'Try a different term or hum the melody.';
+                icon = 'search-x'; heading = `No results for &ldquo;${escapeHtml(query)}&rdquo;`; sub = 'Try a different term<span class="about-hum"> or hum the melody</span>.';
             } else if (view === 'liked') {
                 icon = 'heart'; heading = 'No liked tracks yet'; sub = 'Tap ♥ on any track to save it here.';
             } else if (view === 'recent') {
@@ -193,7 +193,8 @@ const UI = {
             const isLiked = state.likedTrackIds.has(id);
 
             const sourceIcon = track.source_type === 'local' ? 'hard-drive' : 'cloud';
-            const cacheBadge = track.is_cached ? `<span class="badge-cached" title="Cached on SSD"><i data-lucide="check-circle" style="width: 10px; height: 10px;"></i> Cached</span>` : "";
+            // The user's own files are always there, so only YouTube songs get the label.
+            const cacheBadge = track.is_cached && track.source_type !== 'local' ? `<span class="badge-cached" title="Cached on SSD"><i data-lucide="check-circle" style="width: 10px; height: 10px;"></i> Cached</span>` : "";
 
             return `
                 <div class="track-card animate-fade" data-track-id="${escapeHtml(id)}">
@@ -254,22 +255,22 @@ const UI = {
         UI.syncLikeButtons();
     },
 
+    /** Show below the list that songs are loading, or offer more if there are any. */
     setLoading: (isLoading) => {
         const trigger = document.getElementById('infinite-scroll-trigger');
         if (trigger) {
-            // Keep the basic structure but show/hide content
+            const hasMore = state.user && state.searchMeta.hasMore && PAGINATED_VIEWS.includes(state.currentView);
             if (isLoading) {
-                trigger.innerHTML = '<div class="spinner"></div><span>Fetching more magic...</span>';
-            } else {
-                // Restore manual load button as a fallback
+                trigger.innerHTML = '<div class="spinner"></div><span>Loading more songs...</span>';
+            } else if (hasMore) {
+                // Scrolling loads more by itself. The button helps if that failed or the list is shorter than the window.
                 trigger.innerHTML = `
-                    <span>End of the road?</span>
                     <button class="btn-primary" data-action="load-more" style="width: auto; padding: 8px 16px; font-size: 13px;">
-                        Try Manual Load
+                        Load more
                     </button>
                 `;
             }
-            trigger.style.display = 'flex';
+            trigger.style.display = isLoading || hasMore ? 'flex' : 'none';
         }
     },
 
