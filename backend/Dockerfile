@@ -1,7 +1,7 @@
 # yt-dlp needs a JavaScript runtime for YouTube's challenges (https://github.com/yt-dlp/yt-dlp/wiki/EJS).
 FROM denoland/deno:bin-2.9.10 AS deno
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 WORKDIR /app
 
