@@ -32,8 +32,8 @@ $vendor = Join-Path $backend "vendor"
 # To update a program: change its version, and take the new SHA-256 from its release page on GitHub.
 $ffmpegUrl = "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip"
 $ffmpegSha = "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
-$denoUrl = "https://github.com/denoland/deno/releases/download/v2.9.9/deno-x86_64-pc-windows-msvc.zip"
-$denoSha = "efdeb5d780faba02b4af2dddaaae6b360c188f97f0e43774df56e0240b7aeade"
+$denoUrl = "https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-pc-windows-msvc.zip"
+$denoSha = "a450f28de01bcad49005eb4a1963883e871c19a0a1f642292882e5d079f3482d"
 
 function Get-Program([string]$Name, [string]$Url, [string]$Sha256, [string[]]$Files) {
     <# Download a zip file, check it, and copy the given files out of it to backend\vendor\<Name>. #>

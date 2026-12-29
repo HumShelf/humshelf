@@ -16,6 +16,11 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
+## 2.18.5 - 2026-12-29
+
+### Changed
+- Deno, which HumShelf uses to play from YouTube, is updated to 2.9.10 in the Windows installer and in the Docker image.
+
 ## 2.18.4 - 2026-12-29
 
 ### Changed
