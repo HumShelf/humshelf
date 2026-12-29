@@ -62,7 +62,8 @@ const HELP_TOPICS = [
             'If Windows asks, allow access in private networks.',
             'Open the address in the browser of your phone, in the same Wi-Fi, and enter the PIN.',
         ],
-        note: 'HumShelf has to stay open on the computer. The phone stays connected until you log out there.',
+        note: 'HumShelf has to stay open on the computer. The phone stays connected until you log out there. If it cannot '
+            + 'connect, Windows may treat your network as public. <strong>Settings</strong> then shows what to do.',
     },
     {
         id: 'rescan', icon: 'refresh-cw', title: 'When a new song is missing', when: () => state.user?.role === 'admin',

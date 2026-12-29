@@ -36,6 +36,7 @@ def _data(db: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(phone_access, "_ALL_NETWORK_CARDS", "127.0.0.1")
     monkeypatch.setattr(phone_access, "announce", lambda _port: None)
     monkeypatch.setattr(phone_access, "network_address", lambda: "192.168.1.20")
+    monkeypatch.setattr(phone_access.network_category, "is_public", lambda address: address is not None)
     return tmp_path
 
 
@@ -55,12 +56,14 @@ def _free_port() -> int:
 
 async def test_phone_connects_with_the_pin_until_it_is_turned_off(data: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "PHONE_ACCESS_PORT", _free_port())
-    assert phone_access.describe() == {"enabled": False, "fixed": False, "address": None, "pin": None}
+    off = {"enabled": False, "fixed": False, "address": None, "pin": None, "public_network": False}
+    assert phone_access.describe() == off
 
     await phone_access.change(True, app)
     try:
         state = phone_access.describe()
         assert state["address"] == f"http://192.168.1.20:{settings.PHONE_ACCESS_PORT}"
+        assert state["public_network"] is True
         url = f"http://127.0.0.1:{settings.PHONE_ACCESS_PORT}{_API}"
         async with httpx.AsyncClient() as phone:
             assert (await phone.get(f"{url}/config")).json()["pairing_enabled"] is True
@@ -110,7 +113,8 @@ async def test_another_port_is_used_if_the_usual_one_is_taken(monkeypatch: pytes
 def test_launcher_setting_cannot_be_changed(desktop: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(phone_access, "_launcher_port", 8000)
     monkeypatch.setattr(settings, "LOCAL_PAIRING_PIN", "246813")
-    state = {"enabled": True, "fixed": True, "address": "http://192.168.1.20:8000", "pin": "246813"}
+    address = "http://192.168.1.20:8000"
+    state = {"enabled": True, "fixed": True, "address": address, "pin": "246813", "public_network": True}
     assert desktop.get(f"{_API}/system/phone").json() == state
     assert desktop.put(f"{_API}/system/phone", json={"enabled": False}).status_code == 409
 

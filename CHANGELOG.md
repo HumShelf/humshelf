@@ -20,6 +20,8 @@ this repository, which starts at version 2.10.0.
 
 ### Added
 - A test package for the [Microsoft Store](docs/microsoft-store.md). This version plays only your own music, without YouTube.
+- Desktop app: **Settings** says when Windows treats your network as public, where its firewall may block your phone, and how to
+  change that.
 
 ## 2.17.0 - 2026-12-28
 

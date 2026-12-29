@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlmodel import Session
 
@@ -93,7 +95,7 @@ async def put_phone_access(request: Request, body: PhoneAccessBody) -> dict:
         await phone_access.change(body.enabled, request.app)
     except phone_access.PhoneAccessError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return phone_access.describe()
+    return await asyncio.to_thread(phone_access.describe)
 
 
 @router.get("/hum-key", dependencies=[Depends(_desktop_only)])

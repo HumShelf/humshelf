@@ -10,7 +10,7 @@ A package of the desktop app for the Microsoft Store. It is a test so far and ha
 | FFmpeg, Deno, yt-dlp and its updater | Included | Left out, because only YouTube needs them |
 | Database, settings, cache | `%LOCALAPPDATA%\HumShelf`, kept when uninstalling | `%LOCALAPPDATA%\Packages\<package>`, **deleted by Windows when uninstalling** |
 | "Start with an empty HumShelf folder" | `library` in the data folder | `HumShelf` in the user's music folder, so that songs outlast the app |
-| Firewall, for phones | Windows asks | The package brings rules for private networks |
+| Firewall, for phones | Windows asks | The package brings rules for private networks. In a public one, the phone is blocked and **Settings** shows a hint |
 | Updates | New installer | By the Store |
 
 Both versions can be installed next to each other. They do not share their data.

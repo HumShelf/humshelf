@@ -8,13 +8,14 @@ const PHONE = {
         if (res?.ok) PHONE.apply(await res.json());
     },
 
-    apply: ({ enabled, fixed, address, pin }) => {
+    apply: ({ enabled, fixed, address, pin, public_network: publicNetwork }) => {
         PHONE.box().checked = enabled;
         PHONE.box().disabled = fixed;
         PHONE.box().title = fixed ? 'The HUMSHELF_REMOTE environment variable sets this.' : '';
         document.getElementById('phone-details').hidden = !enabled;
         document.getElementById('phone-address').innerText = address || 'This computer has no network connection';
         document.getElementById('phone-pin').innerText = pin || '';
+        document.getElementById('phone-public-network').hidden = !publicNetwork;
     },
 
     /** Used at once, without a restart. */

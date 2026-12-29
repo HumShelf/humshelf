@@ -13,7 +13,7 @@ import uvicorn
 from starlette.types import ASGIApp
 
 from app.config import settings
-from app.standalone import preferences
+from app.standalone import network_category, preferences
 from app.utils.logger import setup_logger
 
 if TYPE_CHECKING:
@@ -131,6 +131,7 @@ def describe() -> dict:
         "fixed": _launcher_port is not None,
         "address": f"http://{address}:{port}" if address else None,
         "pin": settings.LOCAL_PAIRING_PIN if port else None,
+        "public_network": network_category.is_public(address),
     }
 
 
