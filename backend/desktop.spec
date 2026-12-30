@@ -10,6 +10,7 @@ Output: dist/HumShelf/  (run dist/HumShelf/HumShelf.exe)
 """
 
 import os
+import sys
 
 # The Microsoft Store version plays only the user's own music (build-standalone.ps1 -Store).
 STORE = os.environ.get("HUMSHELF_STORE") == "1"
@@ -52,6 +53,12 @@ datas += [("app/static", "app/static")]
 # Alembic loads migrations as files, so they are needed next to the frozen modules.
 datas += [("app/migrations", "app/migrations")]
 hiddenimports += ["logging.config"]
+
+# bcrypt and cryptography need python3t.dll. The installer from python.org puts it in a folder that PyInstaller 6.22.3
+# does not search. Remove this with the next PyInstaller: https://github.com/pyinstaller/pyinstaller/issues/9562
+_python3t = os.path.join(sys.base_prefix, "abi3t-compat", "python3t.dll")
+if os.path.isfile(_python3t):
+    binaries += [(_python3t, ".")]
 
 # Programs from build-standalone.ps1, which only YouTube needs. They land in _internal/ffmpeg and _internal/deno.
 for _name in () if STORE else ("ffmpeg", "deno"):
