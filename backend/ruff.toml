@@ -1,6 +1,6 @@
 # Errors (undefined names, unused code, syntax), stray whitespace, import order, and the line length from AGENTS.md.
 line-length = 120
-target-version = "py313"
+target-version = "py315"
 
 [lint]
 select = ["E", "F", "W", "I"]

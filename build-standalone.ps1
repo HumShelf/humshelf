@@ -11,7 +11,7 @@
 
 .NOTES
   Run from the repository root:  ./build-standalone.ps1
-  Needs Python 3.13 (the "py" launcher, or pass -Python).
+  Needs Python 3.15 (the "py" launcher, or pass -Python).
 #>
 [CmdletBinding()]
 param(
@@ -24,6 +24,7 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"  # The progress bar slows downloads down a lot.
 $repo = $PSScriptRoot
+$pythonVersion = "3.15"
 $backend = Join-Path $repo "backend"
 $venv = Join-Path $repo "build\venv"
 $py = Join-Path $venv "Scripts\python.exe"
@@ -72,10 +73,17 @@ function Invoke-Python([string[]]$Arguments) {
 
 Write-Host "== HumShelf desktop build ==" -ForegroundColor Cyan
 
-# 1. Python environment
+# 1. Python environment. One from another Python version is made again.
+if (Test-Path $py) {
+    $found = & $py -c "import sys; print('%d.%d' % sys.version_info[:2])"
+    if ($found -ne $pythonVersion) {
+        Write-Host "[build] Replacing the build environment (Python $found) with Python $pythonVersion"
+        Remove-Item $venv -Recurse -Force
+    }
+}
 if (-not (Test-Path $py)) {
-    if ($Python) { & $Python -m venv $venv } else { & py -3.13 -m venv $venv }
-    if ($LASTEXITCODE -ne 0) { throw "Could not create the Python environment. Python 3.13 is needed." }
+    if ($Python) { & $Python -m venv $venv } else { & py "-$pythonVersion" -m venv $venv }
+    if ($LASTEXITCODE -ne 0) { throw "Could not create the Python environment. Python $pythonVersion is needed." }
 }
 Invoke-Python @("-m", "pip", "install", "--quiet", "--disable-pip-version-check",
     "-r", (Join-Path $backend "requirements-build.txt"))

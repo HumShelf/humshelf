@@ -16,6 +16,11 @@ this repository, which starts at version 2.10.0.
 | [v6](docs/features-v6.md) | Hum-to-Search | 2.9.21 | Shipped |
 | [v7](docs/features-v7.md) | Standalone Edition (desktop app, Home Remote) | 2.9.28 | Phases 1-7 shipped, with a Windows installer built by GitHub since 2.13.0. On-device mobile is a later CR |
 
+## 2.18.6 - 2026-12-30
+
+### Changed
+- HumShelf now runs on Python 3.15, in the Windows app and in the Docker image.
+
 ## 2.18.5 - 2026-12-29
 
 ### Changed

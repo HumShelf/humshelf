@@ -10,7 +10,7 @@ HumShelf is a self-hosted music stack with a centralized backend and multiple cl
 
 | Layer | Stack |
 | :---- | :---- |
-| **Backend** | FastAPI (Python 3.14 in production Docker image), SQLModel, SQLite |
+| **Backend** | FastAPI (Python 3.15 in production Docker image), SQLModel, SQLite |
 | **Web UI** | Vanilla JavaScript (ES modules via plain scripts), CSS, [Lucide](https://lucide.dev) icons; served from the backend at `/` and `/static/` (see `backend/app/static/`) |
 | **Mobile** | Flutter (Dart), BLoC-style state management (`mobile/`) |
 | **Media** | `yt-dlp` for YouTube audio (in-process resolver + subprocess fallback); `ffmpeg` for stream-copy and transcoding; `mutagen` for tags |

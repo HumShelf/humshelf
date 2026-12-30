@@ -49,7 +49,7 @@ Uninstalling keeps your library and settings in `%LOCALAPPDATA%\HumShelf`.
 
 To run it, install Python 3.11 or newer, `winget install Gyan.FFmpeg DenoLand.Deno`, and double-click `run-standalone.bat`.
 
-To build the installer, install Python 3.13 and [Inno Setup](https://jrsoftware.org/isinfo.php), and run
+To build the installer, install Python 3.15 and [Inno Setup](https://jrsoftware.org/isinfo.php), and run
 `./build-installer.ps1`.
 
 </details>
